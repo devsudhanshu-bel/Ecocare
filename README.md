@@ -22,24 +22,41 @@ EcoCare is a professional-grade full-stack solution for **e-waste management and
 - **Real-Time**: [Socket.IO](https://socket.io/)
 - **Storage**: [Cloudinary](https://cloudinary.com/) for image hosting
 
+### Web Dashboard
+
+- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+
 ### Mobile App
 
 - **Framework**: [Flutter](https://flutter.dev/)
+
+### Hardware & AI (Edge)
+
+- **Edge Computer**: [Raspberry Pi](https://www.raspberrypi.com/) (Object Detection)
+- **Hardware Controller**: [ESP32](https://www.espressif.com/en/products/socs/esp32) / Arduino
+- **AI Models**: TensorFlow Lite / ONNX (Optimized for Edge)
 
 ## 📂 Project Structure
 
 ```bash
 EcoCare/
-├── apps/             # Client applications
-│   └── mobile/       # Flutter mobile application
-├── backend/          # Dedicated Express.js API server
-│   ├── config/       # DB and upload configurations
-│   ├── controllers/  # Business logic
-│   ├── models/       # Database schemas
-│   └── routes/       # API endpoints
-├── infra/            # Docker, Kubernetes, and deployment scripts
-├── docs/             # Project documentation and licenses
-└── public/           # Shared brand assets (logos, tokens)
+├── apps/               # Client applications
+│   ├── web/            # Next.js 15 Web Dashboard
+│   └── mobile/         # Flutter mobile application
+├── backend/            # Dedicated Express.js API server
+│   ├── controllers/    # Business logic
+│   ├── models/         # Database schemas
+│   └── routes/         # API endpoints
+├── ai/                 # Edge AI Detection Engine (Raspberry Pi)
+│   ├── models/         # Pre-trained detection models
+│   └── src/            # Inference and processing scripts
+├── firmware/           # Hardware Controller Code (ESP32/Arduino)
+│   └── esp32/          # Firmware for sensor integration
+├── infra/              # Docker and orchestration (docker-compose.yml)
+├── docs/               # Project documentation and licenses
+└── public/             # Shared brand assets (logos, tokens)
 ```
 
 ## ⚙️ Development Setup
