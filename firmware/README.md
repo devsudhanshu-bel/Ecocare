@@ -1,13 +1,51 @@
-# EcoCare Firmware
+# EcoCare – ESP32 + Raspberry Pi Control System
 
-This directory contains the embedded software (C++/Arduino) for the hardware sensors (ESP32/ESP8266).
+## Overview
 
-## Structure
+Industrial conveyor inspection system using:
 
-- `esp32/src/`: Main logic and hardware communication code.
-- `esp32/include/`: Header files and configuration constants.
-- `esp32/lib/`: External hardware libraries and drivers.
+- ESP32 (real-time hardware controller)
+- Raspberry Pi (AI + camera + dashboard)
 
-## Hardware Integration
+The architecture enforces hardware-level safety, deterministic control,
+and modular firmware structure.
 
-The ESP32 acts as the primary hardware interface, managing sensor data collection and triggering the detection events.
+---
+
+## Repository Structure
+
+firmware/esp32 → Real-time embedded firmware  
+raspberry_pi/ → AI + dashboard services  
+docs/ → Full system documentation  
+hardware/ → Pin mapping and safety references  
+
+---
+
+## Core Principles
+
+- Safety-first architecture
+- Non-blocking firmware
+- Deterministic state machine
+- Strict pin mapping
+- Pi never directly controls hardware
+
+---
+
+## Boot Sequence
+
+1. ESP boots
+2. Motors disabled
+3. Laser OFF
+4. ESP_READY sent
+5. Pi enables system
+6. Conveyor begins operation
+
+---
+
+## Safety Enforcement
+
+Emergency Stop overrides everything.
+
+Laser beam interruption halts conveyor immediately.
+
+No software command can bypass safety.
