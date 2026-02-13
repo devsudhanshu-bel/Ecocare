@@ -18,9 +18,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
       return DashboardStats.fromJson(response.data);
     } catch (e) {
       if (e is DioException) {
-        throw Exception(e.response?.data['message'] ?? 'Failed to fetch stats');
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch stats: ${e.message}');
       }
-      throw Exception('Failed to fetch stats');
+      throw Exception('Failed to fetch stats: $e');
     }
   }
 
@@ -39,10 +40,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
       return [];
     } catch (e) {
       if (e is DioException) {
-        throw Exception(
-            e.response?.data['message'] ?? 'Failed to fetch history');
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch history: ${e.message}');
       }
-      throw Exception('Failed to fetch history');
+      throw Exception('Failed to fetch history: $e');
     }
   }
 
@@ -55,7 +56,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
       }
       return [];
     } catch (e) {
-      return [];
+      if (e is DioException) {
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch recent: ${e.message}');
+      }
+      throw Exception('Failed to fetch recent: $e');
     }
   }
 
@@ -69,7 +74,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
       }
       return [];
     } catch (e) {
-      return [];
+      if (e is DioException) {
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch materials: ${e.message}');
+      }
+      throw Exception('Failed to fetch materials: $e');
     }
   }
 
@@ -83,7 +92,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
       }
       return {'unknown': 0, 'lowConfidence': 0, 'repeatedScan': 0};
     } catch (e) {
-      return {'unknown': 0, 'lowConfidence': 0, 'repeatedScan': 0};
+      if (e is DioException) {
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch alerts: ${e.message}');
+      }
+      throw Exception('Failed to fetch alerts: $e');
     }
   }
 
@@ -98,10 +111,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
       return [];
     } catch (e) {
       if (e is DioException) {
-        throw Exception(
-            e.response?.data['message'] ?? 'Failed to fetch accuracy data');
+        throw Exception(e.response?.data['message'] ??
+            'Failed to fetch accuracy data: ${e.message}');
       }
-      throw Exception('Failed to fetch accuracy data');
+      throw Exception('Failed to fetch accuracy data: $e');
     }
   }
 }

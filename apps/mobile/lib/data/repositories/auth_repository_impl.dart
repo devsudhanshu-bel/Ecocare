@@ -29,9 +29,10 @@ class AuthRepositoryImpl implements AuthRepository {
       return user;
     } catch (e) {
       if (e is DioException) {
-        throw Exception(e.response?.data['message'] ?? 'Login failed');
+        throw Exception(
+            e.response?.data['message'] ?? 'Login failed: ${e.message}');
       }
-      throw Exception('Login failed');
+      throw Exception('Login failed: $e');
     }
   }
 
@@ -52,9 +53,10 @@ class AuthRepositoryImpl implements AuthRepository {
       return user;
     } catch (e) {
       if (e is DioException) {
-        throw Exception(e.response?.data['message'] ?? 'Registration failed');
+        throw Exception(
+            e.response?.data['message'] ?? 'Registration failed: ${e.message}');
       }
-      throw Exception('Registration failed');
+      throw Exception('Registration failed: $e');
     }
   }
 
