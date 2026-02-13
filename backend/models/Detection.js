@@ -1,56 +1,57 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const detectionSchema = mongoose.Schema(
-    {
-        user: {
-            type: mongoose.Schema.Types.ObjectId,
-            required: true,
-            ref: 'User',
-        },
-        product_type: {
-            type: String,
-            required: true,
-            index: true
-        },
-        brand: {
-            type: String,
-            required: true,
-        },
-        model_or_series: {
-            type: String,
-            required: true,
-        },
-        image: {
-            type: String,
-            default: "",
-        },
-        metals: {
-            type: [String],
-            default: []
-        },
-        semiconductors: {
-            type: [String],
-            default: []
-        },
-        battery_materials: {
-            type: [String],
-            default: []
-        },
-        structural_materials: {
-            type: [String],
-            default: []
-        },
-        confidence: {
-            type: Number,
-            default: 100,
-            min: 0,
-            max: 100
-        }
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      required: true,
+      ref: "User",
+      index: true,
     },
-    {
-        timestamps: true,
-    }
+    product_type: {
+      type: String,
+      required: true,
+      index: true,
+    },
+    brand: {
+      type: String,
+      required: true,
+    },
+    model_or_series: {
+      type: String,
+      required: true,
+    },
+    image: {
+      type: String,
+      default: "",
+    },
+    metals: {
+      type: [String],
+      default: [],
+    },
+    semiconductors: {
+      type: [String],
+      default: [],
+    },
+    battery_materials: {
+      type: [String],
+      default: [],
+    },
+    structural_materials: {
+      type: [String],
+      default: [],
+    },
+    confidence: {
+      type: Number,
+      default: 100,
+      min: 0,
+      max: 100,
+    },
+  },
+  {
+    timestamps: true,
+  },
 );
 
-const Detection = mongoose.model('Detection', detectionSchema);
+const Detection = mongoose.model("Detection", detectionSchema);
 module.exports = Detection;

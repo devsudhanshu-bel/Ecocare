@@ -1,12 +1,14 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
-const { registerUser, loginUser } = require('../controllers/authController');
+const { registerUser, loginUser } = require("../controllers/authController");
 
-router.post('/signup', registerUser);
-router.post('/login', loginUser);
+const { validateRegister } = require("../middleware/validationMiddleware");
+
+router.post("/signup", validateRegister, registerUser);
+router.post("/login", loginUser);
 
 // Issue 1: Add /register alias
-router.post('/register', registerUser);
+router.post("/register", registerUser);
 
 module.exports = router;

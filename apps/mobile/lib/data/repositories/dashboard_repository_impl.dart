@@ -27,7 +27,8 @@ class DashboardRepositoryImpl implements DashboardRepository {
   @override
   Future<List<Product>> getHistory() async {
     try {
-      final response = await _apiClient.client.get(ApiConstants.historyEndpoint);
+      final response =
+          await _apiClient.client.get(ApiConstants.historyEndpoint);
 
       if (response.data is List) {
         return (response.data as List)
@@ -48,8 +49,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
   @override
   Future<List<Map<String, dynamic>>> getRecent() async {
     try {
-      final response =
-          await _apiClient.client.get(ApiConstants.recentEndpoint);
+      final response = await _apiClient.client.get(ApiConstants.recentEndpoint);
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
       }
@@ -76,11 +76,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
   @override
   Future<Map<String, int>> getAlerts() async {
     try {
-      final response =
-          await _apiClient.client.get(ApiConstants.alertsEndpoint);
+      final response = await _apiClient.client.get(ApiConstants.alertsEndpoint);
       if (response.data is Map) {
-        return Map<String, int>.from(response.data.map(
-            (key, value) => MapEntry(key, value is int ? value : 0)));
+        return Map<String, int>.from(response.data
+            .map((key, value) => MapEntry(key, value is int ? value : 0)));
       }
       return {'unknown': 0, 'lowConfidence': 0, 'repeatedScan': 0};
     } catch (e) {
@@ -92,13 +91,17 @@ class DashboardRepositoryImpl implements DashboardRepository {
   Future<List<Map<String, dynamic>>> getAccuracy() async {
     try {
       final response =
-          await _apiClient.client.get('/dashboard/accuracy');
+          await _apiClient.client.get(ApiConstants.accuracyEndpoint);
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
       }
       return [];
     } catch (e) {
-      return [];
+      if (e is DioException) {
+        throw Exception(
+            e.response?.data['message'] ?? 'Failed to fetch accuracy data');
+      }
+      throw Exception('Failed to fetch accuracy data');
     }
   }
 }
