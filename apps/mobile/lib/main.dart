@@ -5,7 +5,10 @@ import 'core/di/service_locator.dart';
 import 'presentation/blocs/auth/auth_bloc.dart';
 import 'presentation/blocs/auth/auth_event.dart';
 import 'presentation/blocs/dashboard/dashboard_bloc.dart';
-import 'presentation/screens/splash_screen.dart';
+import 'presentation/blocs/auth/auth_state.dart';
+import 'presentation/blocs/dashboard/dashboard_event.dart';
+import 'presentation/screens/dashboard_screen.dart';
+import 'presentation/screens/signup_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,10 +30,25 @@ class MyApp extends StatelessWidget {
           create: (_) => getIt<DashboardBloc>(),
         ),
       ],
-      child: const MaterialApp(
+      child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'EcoCare',
-        home: SplashScreen(),
+        home: BlocBuilder<AuthBloc, AuthState>(
+          builder: (context, state) {
+            if (state is Authenticated) {
+              context.read<DashboardBloc>().add(DashboardStarted());
+              return const DashboardScreen();
+            }
+            if (state is Unauthenticated) {
+              return const SignupScreen();
+            }
+            return const Scaffold(
+              body: Center(
+                child: CircularProgressIndicator(color: Colors.black),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
