@@ -62,3 +62,91 @@ Priorities (recommended order):
 - Medium: Profile endpoints + Profile screen.
 - Medium: Settings page.
 - Low: Full theme sweep — start with a theme file and convert high-impact screens first.
+
+4. Dashboard for Detections
+
+- Goal: Add a comprehensive analytics dashboard with graphs showing detection data across multiple time periods, accuracy metrics, and total detection counts.
+- Backend work (file targets):
+  - Add endpoints in [backend/routes/dashboardRoutes.js](backend/routes/dashboardRoutes.js):
+    - `GET /dashboard/detections` — aggregate detections per day/week/month/year/lifetime with query params for time granularity
+    - `GET /dashboard/accuracy` — return overall accuracy metrics
+    - `GET /dashboard/totals` — return total detection counts for each time period
+  - Implement controller logic in [backend/controllers/dashboardController.js](backend/controllers/dashboardController.js) to aggregate detection data from the database using MongoDB aggregation pipelines.
+  - Update [backend/models/Product.js](backend/models/Product.js) or create analytics model if needed to efficiently query time-series data.
+
+- Mobile work (file targets):
+  - Add `detection_dashboard_screen.dart` under `apps/mobile/lib/presentation/` with:
+    - Line/bar charts for detections per day, week, month, year, and lifetime using `fl_chart` or similar package
+    - Text box/card displaying accuracy percentage
+    - Total detections count for each graph/time period
+  - Implement chart widgets in `apps/mobile/lib/presentation/widgets/` for reusability
+  - Add time period selector (tabs or dropdown) to switch between day/week/month/year/lifetime views
+  - Wire up HTTP client calls to backend endpoints and handle loading/error states
+
+Estimated complexity: high. Requires data aggregation, charting library integration, and responsive UI design.
+
+5. History Page with Filters and Search
+
+- Goal: Create a comprehensive history page with product filters and advanced search capabilities.
+- Backend work (file targets):
+  - Add/enhance endpoints in [backend/routes/historyRoutes.js](backend/routes/historyRoutes.js):
+    - `GET /history` — return detection history with query params for filters (product type, date range, etc.)
+    - Support search functionality with query params for brand, type, and other product attributes
+  - Implement controller logic in [backend/controllers/historyController.js](backend/controllers/historyController.js) with:
+    - Filtering by product categories/types
+    - Search using MongoDB text search or regex for brand, type, material, etc.
+    - Pagination support for large datasets
+  - Ensure [backend/models/Product.js](backend/models/Product.js) has indexed fields for efficient search (brand, type, category)
+
+- Mobile work (file targets):
+  - Add `history_screen.dart` under `apps/mobile/lib/presentation/` with:
+    - List view of detection history items
+    - Filter chips/buttons for product categories and types
+    - Search bar with real-time search functionality
+    - Date range picker for temporal filtering
+  - Add filter and search widgets under `apps/mobile/lib/presentation/widgets/`
+  - Implement state management (Provider, Bloc, or Riverpod) to handle filters and search state
+  - Add pagination/infinite scroll for performance with large datasets
+
+Estimated complexity: medium-to-high. Requires efficient search/filter implementation and good UX for multiple filter options.
+
+6. Share Functionality
+
+- Goal: Enable users to share detection data and results via multiple channels (email, WhatsApp, link, etc.).
+- Backend work (file targets):
+  - Add endpoints in [backend/routes/shareRoutes.js](backend/routes/shareRoutes.js):
+    - `POST /share/generate-link` — create shareable link for detection data
+    - `POST /share/email` — send detection data via email
+  - Implement controller logic in [backend/controllers/shareController.js](backend/controllers/shareController.js):
+    - Generate unique shareable URLs with expiry (store in database or use signed tokens)
+    - Email service integration using existing mail config or nodemailer
+    - Format data for sharing (PDF generation or HTML template)
+  - Create [backend/models/SharedLink.js](backend/models/SharedLink.js) to store shareable links with metadata (creator, expiry, views count)
+
+- Mobile work (file targets):
+  - Add share button component in `apps/mobile/lib/presentation/widgets/share_button.dart`
+  - Integrate Flutter's `share_plus` package for native sharing:
+    - Share via WhatsApp, email, SMS, and other apps
+    - Copy link to clipboard functionality
+  - Add share dialog/bottom sheet with multiple sharing options:
+    - Share raw data as text
+    - Share formatted summary
+    - Share as PDF report (if generating PDF)
+    - Generate and share link
+  - Implement in detection detail screens, history items, and dashboard
+
+Estimated complexity: medium. Requires third-party package integration and backend link generation system.
+
+Notes & recommendations (to keep features optimal and aligned with current structure):
+
+- Dashboard: Use efficient MongoDB aggregation pipelines for time-series data; consider caching frequently accessed statistics. Implement lazy loading for charts to improve initial load time.
+- History: Add database indexes on frequently filtered/searched fields (brand, type, timestamp) for performance. Implement debouncing for search to reduce API calls.
+- Share: Use short-lived tokens or expiring links for security. For WhatsApp sharing, use deep links (`whatsapp://send?text=`). Consider analytics to track which sharing methods are most used.
+- Consistency: Apply the centralized theme (from TODO item 2) to all new screens for uniform UI/UX.
+- State Management: Use a consistent state management approach across new features (dashboard, history, share) to maintain code quality.
+
+Additional Priorities:
+
+- High: Dashboard for detections (user engagement & value).
+- Medium: History page with filters and search (improves user experience).
+- Medium: Share functionality (enables collaboration and data export).
