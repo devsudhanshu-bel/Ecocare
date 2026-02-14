@@ -150,3 +150,321 @@ Additional Priorities:
 - High: Dashboard for detections (user engagement & value).
 - Medium: History page with filters and search (improves user experience).
 - Medium: Share functionality (enables collaboration and data export).
+
+
+7. In-App Notifications & Activity Log
+
+**Usage:** Display real-time alerts for account activity (login attempts, profile updates, password changes), system status updates, and feature announcements.
+
+**Backend work (file targets):**
+  - Create new model [backend/models/Notification.js](backend/models/Notification.js):
+    - Fields: `userId`, `type` (login, update, alert), `title`, `message`, `data` (JSON), `read` (boolean), `createdAt`, `expiresAt`
+    - Indexes on `userId` and `createdAt` for efficient queries
+  - Add endpoints in [backend/routes/notificationRoutes.js](backend/routes/notificationRoutes.js):
+    - `GET /notifications` — fetch user's notifications (paginated, with filters)
+    - `GET /notifications/:id` — get notification details
+    - `PUT /notifications/:id/mark-read` — mark as read
+    - `DELETE /notifications/:id` — delete single notification
+    - `DELETE /notifications/clear-all` — clear all notifications
+  - Implement controller logic in [backend/controllers/notificationController.js](backend/controllers/notificationController.js):
+    - Fetch, filter, paginate notifications
+    - Mark as read/unread
+    - Handle deletion (soft-delete recommended)
+  - Add notification trigger logic in [backend/controllers/authController.js](backend/controllers/authController.js) and [backend/controllers/userController.js](backend/controllers/userController.js):
+    - Create notification on login
+    - Create notification on profile/password update
+    - Create notification on account actions
+  - Protect all endpoints with [backend/middleware/authMiddleware.js](backend/middleware/authMiddleware.js)
+  - Optional: Integrate WebSocket or Server-Sent Events (SSE) for real-time delivery (requires backend upgrade)
+
+**Mobile app work (file targets):**
+  - Create `apps/mobile/lib/core/services/notification_service.dart`:
+    - Fetch notifications from backend
+    - Manage local notification state (BLoC/Provider)
+    - Format notification timestamps and display
+  - Add `apps/mobile/lib/presentation/screens/notifications_screen.dart`:
+    - List all notifications with type icons
+    - Filter by type (login, update, alert)
+    - Mark read/unread with swipe actions
+    - Pull-to-refresh for latest notifications
+    - Show "no notifications" state
+  - Create `apps/mobile/lib/presentation/widgets/notification_badge.dart`:
+    - Red badge showing unread count on navigation bar
+    - Tap to navigate to notifications screen
+  - Add notification listener in main app initialization to refresh badge count on app launch
+  - Optional: Integrate `firebase_messaging` for push notifications (background + foreground handling)
+
+**Action steps for developer:**
+  1. Create Notification model schema and database indexes
+  2. Build notification CRUD endpoints and controller logic
+  3. Add notification creation triggers in auth/user controllers (on login, profile update, password change)
+  4. Test backend endpoints with Postman (GET, POST, PUT, DELETE)
+  5. Create Flutter notification service with API integration
+  6. Build notifications screen with list, filters, and mark-as-read
+  7. Add notification badge to bottom navigation bar
+  8. Test end-to-end: trigger action in backend, verify notification appears in app
+  9. (Optional) Integrate Firebase Cloud Messaging for push notifications
+
+**Estimated complexity:** Medium. Standard CRUD + state management. Push notifications add complexity.
+
+---
+
+8. Dark Mode & Accessibility Enhancements
+
+**Usage:** Provide users with dark mode theme and improve app accessibility for users with visual impairments (high contrast, text scaling, semantic labels).
+
+**Mobile work (file targets):**
+  - Expand `apps/mobile/lib/core/theme.dart` to support dual themes:
+    - Create `AppThemeDark` class with dark-mode colors (background, surface, text)
+    - Use Flutter's `ThemeData` with brightness: `Brightness.dark`
+    - Define color palette for both light & dark:
+      - Primary, secondary, accent colors
+      - Background, surface, error colors
+      - Text colors with proper contrast ratios (WCAG AA: 4.5:1 for body text)
+  - Create `apps/mobile/lib/core/services/theme_service.dart`:
+    - Detect system dark mode preference via `MediaQuery.platformBrightness`
+    - Save user's theme choice to `shared_preferences` (light, dark, system)
+    - Expose `getTheme()` method returning appropriate theme
+  - Update all screens in `apps/mobile/lib/presentation/` to use theme values instead of hard-coded colors
+  - Create `apps/mobile/lib/presentation/widgets/accessibility_widgets.dart`:
+    - `A11yText` — Text widget with semantic labels and scaling
+    - `A11yButton` — Button with enhanced touch targets (48dp minimum)
+    - `A11yIconButton` — Icon button with labels and larger tap area
+  - Add semantic labels to all interactive widgets:
+    - `Semantics` wrapper for custom widgets
+    - `tooltip` on icon buttons
+    - `semanticLabel` on images
+  - Create `apps/mobile/lib/presentation/screens/accessibility_settings_screen.dart` (optional):
+    - Text size adjustment slider (80% to 200%)
+    - High contrast toggle (if multiple contrast variants exist)
+    - Reduce animations toggle (respects `MediaQuery.disableAnimations`)
+  - Update `settings_screen.dart`:
+    - Add theme mode selector (Light, Dark, System)
+    - Show active color scheme preview
+    - Link to accessibility settings
+
+**Backend work (optional, file targets):**
+  - Add user preferences to [backend/models/User.js](backend/models/User.js):
+    - `themeMode` (light, dark, system)
+    - `textScale` (0.8 to 2.0)
+    - `highContrast` (boolean)
+    - `reduceAnimations` (boolean)
+  - Add endpoint in [backend/routes/userRoutes.js](backend/routes/userRoutes.js):
+    - `PUT /user/accessibility-preferences` — save theme & a11y settings
+  - Implement in [backend/controllers/userController.js](backend/controllers/userController.js) to persist preferences
+  - Sync preferences on login so they apply across devices
+
+**Action steps for developer:**
+  1. Define light & dark color palettes in `theme.dart` (test contrast with WebAIM tool)
+  2. Create theme service to handle theme switching and persistence
+  3. Audit all screens and replace hard-coded colors with theme tokens
+  4. Create accessibility widgets (A11yText, A11yButton, etc.) with proper semantics
+  5. Add semantic labels to all interactive elements (buttons, images, inputs)
+  6. Implement text scaling (80%-200%) in accessibility settings
+  7. Add theme toggle to settings screen
+  8. Test with Flutter's accessibility inspector and screen readers (TalkBack on Android, VoiceOver on iOS)
+  9. (Optional) Add backend sync for preferences so settings carry across devices
+  10. Test contrast ratios with tools like WebAIM or Stark for Figma
+
+**Estimated complexity:** Medium-to-High. Theme system is straightforward, but comprehensive semantic labeling and testing takes time.
+
+---
+
+9. User Analytics & Activity Dashboard
+
+**Usage:** Track and visualize user engagement metrics (daily activity, feature usage, profile completeness, login streaks) to provide insights into app usage patterns and encourage continued engagement.
+
+**Backend work (file targets):**
+  - Create new model [backend/models/Activity.js](backend/models/Activity.js):
+    - Fields: `userId`, `action` (login, view_profile, update_profile, etc.), `resource` (screen name), `timestamp`, `metadata` (JSON, e.g., duration)
+    - TTL index on `timestamp` to auto-delete old records (e.g., 90 days)
+  - Add endpoints in [backend/routes/analyticsRoutes.js](backend/routes/analyticsRoutes.js):
+    - `GET /analytics/summary` — return user's overall stats (login count, last login, profile completeness %)
+    - `GET /analytics/daily-activity` — get activity for last 30 days (with date bucketing)
+    - `GET /analytics/features` — breakdown of feature usage (which screens visited most)
+    - `GET /analytics/streaks` — current login streak, longest streak
+  - Implement controller logic in [backend/controllers/analyticsController.js](backend/controllers/analyticsController.js):
+    - Aggregate activity data
+    - Calculate stats (streaks, usage patterns)
+    - Return formatted JSON for charts
+  - Add activity logging middleware in [backend/middleware/activityLoggingMiddleware.js](backend/middleware/activityLoggingMiddleware.js):
+    - Log user actions (login, API calls, screen visits from mobile)
+    - Capture timestamps and resource names
+    - Optional: log session duration
+  - Add this middleware to key routes (auth, user, profile routes)
+  - Protect all analytics endpoints with [backend/middleware/authMiddleware.js](backend/middleware/authMiddleware.js) (users can only view own data)
+
+**Mobile app work (file targets):**
+  - Create `apps/mobile/lib/core/services/analytics_service.dart`:
+    - Fetch analytics summary and daily activity from backend
+    - Cache locally (e.g., 1 hour TTL) to reduce API calls
+    - Format data for chart rendering
+  - Add `apps/mobile/lib/presentation/screens/analytics_screen.dart`:
+    - Show summary cards: total logins, last login, profile completeness, current streak
+    - Line chart: daily activity for last 30 days (using `fl_chart` or `charts_flutter`)
+    - Bar chart: feature usage breakdown (screen visits)
+    - Streak badge: visually highlight login streaks
+    - "Empty state" if user just joined
+  - Create `apps/mobile/lib/presentation/widgets/activity_widgets.dart`:
+    - `AnalyticsSummaryCard` — display key metrics (logins, streak, completeness)
+    - `ActivityChart` — reusable chart widget
+    - `StreakBadge` — badge showing current/longest streak
+  - Log screen views from within the app (optional but recommended):
+    - Create `apps/mobile/lib/core/services/screen_tracking_service.dart`
+    - Track screen navigation events
+    - Send analytics events to backend periodically (batch or on logout)
+  - Add analytics screen to main navigation (e.g., in settings or as tab in bottom nav)
+
+**Action steps for developer:**
+  1. Create Activity model to log user actions
+  2. Add TTL index on Activity collection to auto-prune old data
+  3. Build analytics CRUD endpoints (summary, daily, features, streaks)
+  4. Implement activity logging middleware
+  5. Test analytics endpoints with sample data in Postman
+  6. Create Flutter analytics service with API integration and caching
+  7. Build analytics screen with summary cards
+  8. Add line chart for daily activity (install `fl_chart` package)
+  9. Add bar chart for feature usage
+  10. Implement screen tracking in the app (optional)
+  11. Test: trigger activities, refresh analytics screen, verify data updates
+  12. Consider data privacy: allow users to opt-out of activity logging
+
+**Estimated complexity:** Medium. Chart integration and data aggregation are straightforward; optional screen tracking adds complexity.
+
+---
+
+10. Enhanced Onboarding & Feature Walkthrough
+
+**Usage:** Guide new users through key app features on first launch with an interactive tour, improve user retention by highlighting important functionality, and allow returning users to skip or replay the tour.
+
+**Mobile app work (file targets):**
+  - Create `apps/mobile/lib/presentation/screens/onboarding/` directory structure:
+    - `onboarding_screen.dart` — main container managing onboarding flow
+    - `welcome_screen.dart` — introduction, app purpose, benefits
+    - `login_onboarding_screen.dart` — explain login/registration (if not auto-redirecting)
+    - `permissions_screen.dart` — request necessary permissions (camera, location, notifications)
+    - `tour_screen.dart` — interactive feature tour with highlights and next/skip buttons
+    - `completion_screen.dart` — congratulations, enter app, option to replay tour later
+  - Create `apps/mobile/lib/core/models/onboarding_model.dart`:
+    - `OnboardingStep` class: title, description, target widget/screen, highlight area
+    - `OnboardingData` class: list of steps, current step index
+  - Create `apps/mobile/lib/core/services/onboarding_service.dart`:
+    - Determine if user is new (check `shared_preferences` flag: `hasCompletedOnboarding`)
+    - Provide list of onboarding steps
+    - Track step progress
+    - Allow skipping and replaying
+  - Create `apps/mobile/lib/presentation/widgets/tour_highlight_widget.dart`:
+    - Draw spotlight/overlay around target UI elements
+    - Show title, description, and next/skip buttons
+    - Animate transitions between steps
+  - Create `apps/mobile/lib/presentation/widgets/onboarding_navigation.dart`:
+    - Next button (advance to next step)
+    - Skip button (exit onboarding early)
+    - Back button (go to previous step, optional)
+  - Update main app file (`apps/mobile/lib/main.dart` or equivalent):
+    - Check onboarding status on app launch
+    - Route to onboarding flow if new user
+    - After onboarding, set `hasCompletedOnboarding = true` in shared_preferences
+  - Optional: Add "Help" or "Tour" button in settings to replay onboarding
+
+**Backend work (optional, file targets):**
+  - Add field to [backend/models/User.js](backend/models/User.js):
+    - `hasCompletedOnboarding` (boolean, default: false)
+    - `onboardingCompletedAt` (timestamp)
+  - Add endpoint in [backend/routes/userRoutes.js](backend/routes/userRoutes.js):
+    - `PUT /user/onboarding-status` — mark onboarding as completed
+  - Implement in [backend/controllers/userController.js](backend/controllers/userController.js)
+  - Sync status on app launch to ensure consistency across devices
+
+**Action steps for developer:**
+  1. Design onboarding flow: identify 4-6 key features to highlight
+  2. Create OnboardingStep and OnboardingData models
+  3. Build onboarding service with step management and persistence
+  4. Create welcome screen with app intro
+  5. Create permissions request screen (if needed)
+  6. Build feature tour with spotlight/highlight widget
+  7. Implement tour navigation (next, back, skip)
+  8. Add onboarding flow to main app launch logic
+  9. Persist onboarding completion flag in shared_preferences
+  10. Create completion screen with "Enter App" button
+  11. (Optional) Add replay tour button in settings
+  12. Test: fresh install, verify onboarding displays; reinstall, verify onboarding skipped
+  13. Gather feedback on step clarity and pacing
+
+**Estimated complexity:** Medium. UI/UX work and state management are key; highlight widget animation adds some complexity.
+
+---
+
+11. User Data Export & Import (Backup & Restore)
+
+**Usage:** Allow users to export their profile data, preferences, and activity history to JSON/CSV files for backup, portability, and GDPR compliance; enable re-import to restore data on new devices or after account recovery.
+
+**Backend work (file targets):**
+  - Add endpoint in [backend/routes/userRoutes.js](backend/routes/userRoutes.js):
+    - `GET /user/export` — generate and return user data export (JSON or CSV)
+    - `POST /user/import` — accept and validate imported user data, merge with existing account
+  - Implement in [backend/controllers/userController.js](backend/controllers/userController.js):
+    - **Export:** Fetch user profile, preferences, activity/analytics, notifications, aggregate into JSON/CSV
+      - Export format (JSON recommended): `{ profile: {...}, preferences: {...}, activity: [...], settings: {...} }`
+      - Include metadata: export date, schema version
+      - Optional: Encrypt sensitive fields before sending (email, phone if PII protection needed)
+    - **Import:** Validate import file format and schema version
+      - Check for required fields
+      - Reject if schema mismatch or corrupted
+      - Merge data (don't overwrite critical fields like userId, createdAt)
+      - Log import action for audit trail
+  - Add validation in [backend/middleware/validationMiddleware.js](backend/middleware/validationMiddleware.js):
+    - Validate import payload structure
+    - Reject oversized files (e.g., max 50MB)
+    - Reject invalid JSON/CSV format
+  - Implement rate limiting on export/import to prevent abuse
+  - Add audit logging in [backend/middleware/activityLoggingMiddleware.js](backend/middleware/activityLoggingMiddleware.js) for export/import events
+  - Consider GDPR compliance: ensure user can request all their data, include in export, handle deletion requests
+
+**Mobile app work (file targets):**
+  - Create `apps/mobile/lib/core/services/data_export_service.dart`:
+    - Call backend `GET /user/export` endpoint
+    - Handle response (JSON/CSV)
+    - Save to device file system (using `path_provider` and `permission_handler`)
+    - Return file path for sharing/storage
+  - Create `apps/mobile/lib/presentation/screens/export_screen.dart`:
+    - Button to export data (with loading state)
+    - Show export status/confirmation
+    - Option to share file (email, cloud storage) via `share_plus` package
+    - Show export history with timestamps
+  - Create `apps/mobile/lib/presentation/screens/import_screen.dart`:
+    - File picker to select import file (using `file_picker` package)
+    - Validation: check file size, format
+    - Preview import data before confirming
+    - Submit import request to backend
+    - Show success/error message
+    - Confirm data merge (don't warn if non-destructive)
+  - Add export/import options to `apps/mobile/lib/presentation/screens/settings_screen.dart`:
+    - "Export My Data" button → opens export screen
+    - "Import Data" button → opens import screen
+    - Warnings: "Exports will overwrite existing preferences" (clarify merge behavior)
+  - Create `apps/mobile/lib/core/models/export_model.dart`:
+    - `ExportData` class to parse/structure exported JSON
+
+**Action steps for developer:**
+  1. Design export data schema (JSON structure with profile, preferences, activity, settings)
+  2. Build backend export endpoint to aggregate user data
+  3. Implement export controller to serialize data (JSON/CSV)
+  4. Build backend import endpoint with validation
+  5. Implement import controller to parse and merge data
+  6. Add rate limiting to export/import endpoints (e.g., 1 export per hour, 1 import per 24 hours)
+  7. Test export endpoint: call with test user, verify JSON/CSV output
+  8. Test import endpoint: modify export file, re-import, verify data merged correctly
+  9. Create Flutter export service with API integration
+  10. Build export screen with download/share functionality (install `share_plus`, `path_provider`)
+  11. Create Flutter import service with file picker (install `file_picker`)
+  12. Build import screen with file validation and preview
+  13. Add export/import buttons to settings screen
+  14. Test end-to-end: export data, modify file, import, verify data persisted
+  15. Document export format and ensure schema versioning for future changes
+  16. (Recommended) Add GDPR disclaimer: "Your data is encrypted in transit and at rest"
+
+**Estimated complexity:** Medium-to-High. File handling, validation, and merge logic require careful implementation. Testing is critical.
+
+---
+
