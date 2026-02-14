@@ -22,8 +22,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       } else {
         emit(Unauthenticated());
       }
-    } catch (_) {
-      emit(Unauthenticated());
+    } catch (e) {
+      if (e.toString().contains('443') || e.toString().contains('Network')) {
+        emit(const AuthError('Network error. Please check your connection.'));
+      } else {
+        emit(Unauthenticated());
+      }
     }
   }
 

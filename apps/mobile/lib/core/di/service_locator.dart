@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/api_client.dart';
+import '../services/secure_storage_service.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../data/repositories/dashboard_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -17,9 +18,12 @@ Future<void> setupServiceLocator() async {
 
   getIt.registerSingleton<SharedPreferences>(prefs);
   getIt.registerLazySingleton<ApiClient>(() => ApiClient());
+  getIt.registerLazySingleton<SecureStorageService>(
+      () => SecureStorageService());
 
   getIt.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(getIt<ApiClient>(), prefs),
+    () => AuthRepositoryImpl(
+        getIt<ApiClient>(), prefs, getIt<SecureStorageService>()),
   );
 
   getIt.registerLazySingleton<DashboardRepository>(

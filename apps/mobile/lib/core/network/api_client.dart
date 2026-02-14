@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/api_constants.dart';
+import '../services/secure_storage_service.dart';
+import '../di/service_locator.dart';
 
 class ApiClient {
   final Dio _dio;
@@ -19,15 +20,20 @@ class ApiClient {
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          final prefs = await SharedPreferences.getInstance();
-          final token = prefs.getString('token');
+          final secureStorage = getIt<SecureStorageService>();
+          final token = await secureStorage.read('token');
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
           }
           return handler.next(options);
         },
-        onError: (DioException e, handler) {
-          // You can add global error handling here (e.g., logout on 401)
+        onError: (DioException e, handler) async {
+          if (e.response?.statusCode == 401) {
+            // Unauthenticated - clear token and notify app
+            final secureStorage = getIt<SecureStorageService>();
+            await secureStorage.delete('token');
+            // User profile can stay for now, but token removal will trigger Unauthenticated state on next AppStarted or check
+          }
           return handler.next(e);
         },
       ),

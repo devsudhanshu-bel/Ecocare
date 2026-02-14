@@ -3,14 +3,16 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/network/api_client.dart';
+import '../../core/services/secure_storage_service.dart';
 import '../../data/models/user_model.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
   final ApiClient _apiClient;
   final SharedPreferences _prefs;
+  final SecureStorageService _secureStorage;
 
-  AuthRepositoryImpl(this._apiClient, this._prefs);
+  AuthRepositoryImpl(this._apiClient, this._prefs, this._secureStorage);
 
   @override
   Future<UserModel> login(String email, String password) async {
@@ -23,7 +25,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final token = response.data['token'];
       final user = UserModel.fromJson(response.data['user']);
 
-      await _prefs.setString('token', token);
+      await _secureStorage.write('token', token);
       await _saveUser(user);
 
       return user;
@@ -47,7 +49,7 @@ class AuthRepositoryImpl implements AuthRepository {
       final token = response.data['token'];
       final user = UserModel.fromJson(response.data['user']);
 
-      await _prefs.setString('token', token);
+      await _secureStorage.write('token', token);
       await _saveUser(user);
 
       return user;
@@ -62,13 +64,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> logout() async {
-    await _prefs.remove('token');
+    await _secureStorage.delete('token');
     await _prefs.remove('user');
   }
 
   @override
   Future<UserModel?> getCurrentUser() async {
-    final token = _prefs.getString('token');
+    final token = await _secureStorage.read('token');
     if (token == null) return null;
 
     // First try to get cached user
@@ -90,7 +92,7 @@ class AuthRepositoryImpl implements AuthRepository {
       return user;
     } catch (e) {
       // Token may be expired, clear it
-      await _prefs.remove('token');
+      await _secureStorage.delete('token');
       await _prefs.remove('user');
       return null;
     }
