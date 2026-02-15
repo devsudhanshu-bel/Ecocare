@@ -1,4 +1,5 @@
 const Detection = require("../models/Detection");
+const { calculateYield } = require("../utils/materialCalculator");
 
 // Helper to get date filter based on range param
 const getDateFilter = (range) => {
@@ -41,6 +42,10 @@ const getStats = async (req, res) => {
           errorItems: {
             $sum: { $cond: [{ $lt: ["$confidence", 50] }, 1, 0] },
           },
+          totalMetals: { $sum: "$yield_data.metals" },
+          totalSemiconductors: { $sum: "$yield_data.semiconductors" },
+          totalBattery: { $sum: "$yield_data.battery" },
+          totalStructure: { $sum: "$yield_data.structure" },
         },
       },
     ]);
@@ -49,6 +54,10 @@ const getStats = async (req, res) => {
       totalItems: 0,
       highConfidence: 0,
       errorItems: 0,
+      totalMetals: 0,
+      totalSemiconductors: 0,
+      totalBattery: 0,
+      totalStructure: 0,
     };
     const detectionRate =
       result.totalItems > 0
@@ -57,8 +66,15 @@ const getStats = async (req, res) => {
 
     res.json({
       totalItems: result.totalItems,
-      detectionRate,
+      highConfidence: result.highConfidence,
       errorItems: result.errorItems,
+      detectionRate,
+      materialYield: {
+        metals: Math.round(result.totalMetals),
+        semiconductors: Math.round(result.totalSemiconductors),
+        battery: Math.round(result.totalBattery),
+        structure: Math.round(result.totalStructure),
+      },
     });
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch stats" });
@@ -87,7 +103,16 @@ const getHistory = async (req, res) => {
       ];
     }
 
-    const detections = await Detection.find(filter).sort({ createdAt: -1 });
+    // Pagination
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 20;
+    const skip = (page - 1) * limit;
+
+    const totalCount = await Detection.countDocuments(filter);
+    const detections = await Detection.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit);
 
     // Map field names to match Flutter expectations
     const mappedDetections = detections.map((doc) => ({
@@ -105,7 +130,14 @@ const getHistory = async (req, res) => {
       createdAt: doc.createdAt,
     }));
 
-    res.json(mappedDetections);
+    res.json({
+      data: mappedDetections,
+      pagination: {
+        totalCount,
+        currentPage: page,
+        totalPages: Math.ceil(totalCount / limit),
+      },
+    });
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch history" });
   }
@@ -256,9 +288,13 @@ const addDetection = async (req, res) => {
     structural_materials,
     image,
     confidence,
+    weight,
   } = req.body;
 
   try {
+    const totalWeight = weight || 200; // Default 200g if not specified
+    const calculatedYield = calculateYield(product_type, totalWeight);
+
     const detection = await Detection.create({
       user: req.user._id,
       product_type,
@@ -270,6 +306,8 @@ const addDetection = async (req, res) => {
       structural_materials,
       image,
       confidence,
+      total_weight: totalWeight,
+      yield_data: calculatedYield,
     });
 
     if (detection) {

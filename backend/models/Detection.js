@@ -47,6 +47,16 @@ const detectionSchema = mongoose.Schema(
       min: 0,
       max: 100,
     },
+    total_weight: {
+      type: Number,
+      default: 0,
+    },
+    yield_data: {
+      metals: { type: Number, default: 0 },
+      semiconductors: { type: Number, default: 0 },
+      battery: { type: Number, default: 0 },
+      structure: { type: Number, default: 0 },
+    },
   },
   {
     timestamps: true,
