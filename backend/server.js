@@ -7,7 +7,7 @@ const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
 require("dotenv").config();
 
-connectDB();
+// connectDB() moved to bottom for awaiting
 
 const app = express();
 
@@ -63,6 +63,15 @@ io.on("connection", (socket) => {
 
 const PORT = process.env.PORT || 5000;
 
-server.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+connectDB()
+  .then(() => {
+    server.listen(PORT, () => {
+      console.log(
+        `Server running in ${process.env.NODE_ENV} mode on port ${PORT}`,
+      );
+    });
+  })
+  .catch((err) => {
+    console.error("Database connection failed:", err.message);
+    process.exit(1);
+  });
