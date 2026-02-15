@@ -1,0 +1,68 @@
+import 'package:equatable/equatable.dart';
+
+class DashboardStats extends Equatable {
+  final int totalItems;
+  final String detectionRate;
+  final int errorItems;
+  final MaterialYield materialYield;
+
+  const DashboardStats({
+    required this.totalItems,
+    required this.detectionRate,
+    required this.errorItems,
+    required this.materialYield,
+  });
+
+  factory DashboardStats.fromJson(Map<String, dynamic> json) {
+    return DashboardStats(
+      totalItems: json['totalItems'] ?? 0,
+      detectionRate: json['detectionRate'] ?? '0%',
+      errorItems: json['errorItems'] ?? 0,
+      materialYield: MaterialYield.fromJson(json['materialYield'] ?? {}),
+    );
+  }
+
+  DashboardStats copyWith({
+    int? totalItems,
+    String? detectionRate,
+    int? errorItems,
+    MaterialYield? materialYield,
+  }) {
+    return DashboardStats(
+      totalItems: totalItems ?? this.totalItems,
+      detectionRate: detectionRate ?? this.detectionRate,
+      errorItems: errorItems ?? this.errorItems,
+      materialYield: materialYield ?? this.materialYield,
+    );
+  }
+
+  @override
+  List<Object> get props =>
+      [totalItems, detectionRate, errorItems, materialYield];
+}
+
+class MaterialYield extends Equatable {
+  final int metals;
+  final int semiconductors;
+  final int battery;
+  final int structure;
+
+  const MaterialYield({
+    required this.metals,
+    required this.semiconductors,
+    required this.battery,
+    required this.structure,
+  });
+
+  factory MaterialYield.fromJson(Map<String, dynamic> json) {
+    return MaterialYield(
+      metals: json['metals'] ?? 0,
+      semiconductors: json['semiconductors'] ?? 0,
+      battery: json['battery'] ?? 0,
+      structure: json['structure'] ?? 0,
+    );
+  }
+
+  @override
+  List<Object> get props => [metals, semiconductors, battery, structure];
+}
