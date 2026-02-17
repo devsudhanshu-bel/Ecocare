@@ -5,6 +5,8 @@ import '../blocs/history/history_bloc.dart';
 import '../blocs/history/history_event.dart';
 import '../blocs/history/history_state.dart';
 import '../widgets/history/history_card.dart';
+import '../../core/theme/app_theme.dart';
+import '../../l10n/app_localizations.dart';
 
 class HistoryScreen extends StatelessWidget {
   final VoidCallback onBack;
@@ -13,21 +15,24 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return BlocProvider(
-      create: (_) => getIt<HistoryBloc>()..add(HistoryStarted()),
+      create: (_) => getIt<HistoryBloc>()..add(const HistoryStarted()),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F6F6),
         appBar: AppBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
+          title: Text(l10n.detectionHistory),
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.black),
+            icon: const Icon(Icons.arrow_back),
             onPressed: onBack,
           ),
-          title: const Text(
-            'History',
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
-          ),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              onPressed: () {
+                // Refresh will be handled by HistoryRefreshed
+              },
+            ),
+          ],
         ),
         body: const _HistoryContent(),
       ),
@@ -44,6 +49,7 @@ class _HistoryContent extends StatefulWidget {
 
 class _HistoryContentState extends State<_HistoryContent> {
   String _selectedFilter = 'All';
+  int? _minConfidence;
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
@@ -73,46 +79,69 @@ class _HistoryContentState extends State<_HistoryContent> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
+  void _applyFilters() {
+    context.read<HistoryBloc>().add(HistoryFilterChanged(
+          type: _selectedFilter == 'All' ? null : _selectedFilter,
+          search:
+              _searchController.text.isEmpty ? null : _searchController.text,
+          minConfidence: _minConfidence,
+        ));
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         // FILTER & SEARCH
         Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          color: Theme.of(context).cardColor,
+          padding: const EdgeInsets.all(16),
           child: Column(
             children: [
               // Search
               TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  hintText: 'Search history...',
+                  hintText: l10n.searchHint,
                   prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: const Color(0xFFF5F5F5),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear),
+                          onPressed: () {
+                            _searchController.clear();
+                            _applyFilters();
+                          },
+                        )
+                      : null,
                 ),
+                onSubmitted: (_) => _applyFilters(),
                 onChanged: (val) {
-                  setState(() {}); // Local search filtering
+                  // Optional: Debounce search
+                  if (val.isEmpty) _applyFilters();
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               // Filter Chips
               SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    _buildFilterChip('All'),
+                    _buildFilterChip(l10n.all, 'All'),
                     const SizedBox(width: 8),
-                    _buildFilterChip('Smartphone'),
+                    _buildFilterChip(l10n.smartphone, 'Smartphone'),
                     const SizedBox(width: 8),
-                    _buildFilterChip('Laptop'),
+                    _buildFilterChip(l10n.laptop, 'Laptop'),
                     const SizedBox(width: 8),
-                    _buildFilterChip('Tablet'),
+                    _buildFilterChip(l10n.tablet, 'Tablet'),
+                    const SizedBox(width: 16),
+                    const VerticalDivider(width: 1, indent: 10, endIndent: 10),
+                    const SizedBox(width: 16),
+                    _buildConfidenceChip(null, l10n.anyConfidence),
+                    const SizedBox(width: 8),
+                    _buildConfidenceChip(70, '70%+'),
+                    const SizedBox(width: 8),
+                    _buildConfidenceChip(90, '90%+'),
                   ],
                 ),
               ),
@@ -133,12 +162,12 @@ class _HistoryContentState extends State<_HistoryContent> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(state.message),
-                      const SizedBox(height: 10),
+                      Text(state.message,
+                          style: const TextStyle(color: Colors.red)),
+                      const SizedBox(height: 16),
                       ElevatedButton(
-                        onPressed: () =>
-                            context.read<HistoryBloc>().add(HistoryStarted()),
-                        child: const Text('Retry'),
+                        onPressed: () => _applyFilters(),
+                        child: Text(l10n.retry),
                       ),
                     ],
                   ),
@@ -147,45 +176,55 @@ class _HistoryContentState extends State<_HistoryContent> {
 
               if (state is HistoryLoaded) {
                 if (state.history.isEmpty) {
-                  return const Center(child: Text('No history found'));
-                }
-
-                // Filter logic
-                final filtered = state.history.where((product) {
-                  final matchesSearch = product.modelOrSeries
-                          .toLowerCase()
-                          .contains(_searchController.text.toLowerCase()) ||
-                      product.brand
-                          .toLowerCase()
-                          .contains(_searchController.text.toLowerCase());
-                  final matchesFilter = _selectedFilter == 'All' ||
-                      product.deviceCategory == _selectedFilter;
-                  return matchesSearch && matchesFilter;
-                }).toList();
-
-                if (filtered.isEmpty) {
-                  return const Center(
-                      child: Text('No items match your search'));
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.history,
+                            size: 64, color: AppColors.gray300),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.noHistoryFound,
+                          style: const TextStyle(
+                              color: AppColors.gray600, fontSize: 16),
+                        ),
+                        if (_searchController.text.isNotEmpty ||
+                            _selectedFilter != 'All' ||
+                            _minConfidence != null)
+                          TextButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() {
+                                _selectedFilter = 'All';
+                                _minConfidence = null;
+                              });
+                              _applyFilters();
+                            },
+                            child: Text(l10n.clearFilters),
+                          ),
+                      ],
+                    ),
+                  );
                 }
 
                 return ListView.builder(
                   controller: _scrollController,
                   padding: const EdgeInsets.all(16),
                   itemCount: state.hasReachedMax
-                      ? filtered.length
-                      : filtered.length + 1,
+                      ? state.history.length
+                      : state.history.length + 1,
                   itemBuilder: (context, index) {
-                    if (index >= filtered.length) {
+                    if (index >= state.history.length) {
                       return const Center(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16),
+                          padding: EdgeInsets.symmetric(vertical: 24),
                           child: CircularProgressIndicator(),
                         ),
                       );
                     }
                     return Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: HistoryCard(product: filtered[index]),
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: HistoryCard(product: state.history[index]),
                     );
                   },
                 );
@@ -199,25 +238,36 @@ class _HistoryContentState extends State<_HistoryContent> {
     );
   }
 
-  Widget _buildFilterChip(String label) {
-    final isSelected = _selectedFilter == label;
+  Widget _buildFilterChip(String label, String value) {
+    final isSelected = _selectedFilter == value;
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
       onSelected: (bool selected) {
-        setState(() {
-          _selectedFilter = label;
-        });
+        if (selected) {
+          setState(() {
+            _selectedFilter = label;
+          });
+          _applyFilters();
+        }
       },
-      selectedColor: Colors.black,
-      labelStyle: TextStyle(
-        color: isSelected ? Colors.white : Colors.black,
-      ),
-      backgroundColor: const Color(0xFFF5F5F5),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide.none,
-      ),
+    );
+  }
+
+  Widget _buildConfidenceChip(int? value, String label) {
+    final isSelected = _minConfidence == value;
+    return ChoiceChip(
+      label: Text(label),
+      selected: isSelected,
+      onSelected: (bool selected) {
+        if (selected) {
+          setState(() {
+            _minConfidence = value;
+          });
+          _applyFilters();
+        }
+      },
+      avatar: value != null ? const Icon(Icons.verified, size: 14) : null,
     );
   }
 }
