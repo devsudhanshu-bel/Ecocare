@@ -1,25 +1,48 @@
 const Detection = require("../models/Detection");
 const { calculateYield } = require("../utils/materialCalculator");
 
-// Helper to get date filter based on range param
-const getDateFilter = (range) => {
+// Helper to get date filter and previous period filter based on range param
+const getDateFilters = (range) => {
   const now = new Date();
-  let startDate;
+  let startDate, prevStartDate, prevEndDate;
+
   switch (range) {
     case "today":
       startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      prevStartDate = new Date(startDate);
+      prevStartDate.setDate(prevStartDate.getDate() - 1);
+      prevEndDate = new Date(startDate);
+      break;
+    case "week":
+      const day = now.getDay() || 7;
+      startDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - day + 1,
+      );
+      prevStartDate = new Date(startDate);
+      prevStartDate.setDate(prevStartDate.getDate() - 7);
+      prevEndDate = new Date(startDate);
       break;
     case "month":
       startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      prevStartDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+      prevEndDate = new Date(startDate);
       break;
     case "year":
       startDate = new Date(now.getFullYear(), 0, 1);
+      prevStartDate = new Date(now.getFullYear() - 1, 0, 1);
+      prevEndDate = new Date(startDate);
       break;
     case "lifetime":
     default:
-      return {};
+      return { current: {}, previous: null };
   }
-  return { createdAt: { $gte: startDate } };
+
+  return {
+    current: { createdAt: { $gte: startDate } },
+    previous: { createdAt: { $gte: prevStartDate, $lt: prevEndDate } },
+  };
 };
 
 // @desc    Get dashboard stats
@@ -27,53 +50,77 @@ const getDateFilter = (range) => {
 // @access  Private
 const getStats = async (req, res) => {
   try {
-    const dateFilter = getDateFilter(req.query.range);
-    const filter = { user: req.user._id, ...dateFilter };
+    const { current, previous } = getDateFilters(req.query.range);
+    const filter = { user: req.user._id, ...current };
 
-    const stats = await Detection.aggregate([
-      { $match: filter },
-      {
-        $group: {
-          _id: null,
-          totalItems: { $sum: 1 },
-          highConfidence: {
-            $sum: { $cond: [{ $gte: ["$confidence", 80] }, 1, 0] },
+    const calculateStats = async (queryFilter) => {
+      const stats = await Detection.aggregate([
+        { $match: queryFilter },
+        {
+          $group: {
+            _id: null,
+            totalItems: { $sum: 1 },
+            highConfidence: {
+              $sum: { $cond: [{ $gte: ["$confidence", 80] }, 1, 0] },
+            },
+            errorItems: {
+              $sum: { $cond: [{ $lt: ["$confidence", 50] }, 1, 0] },
+            },
+            totalMetals: { $sum: "$yield_data.metals" },
+            totalSemiconductors: { $sum: "$yield_data.semiconductors" },
+            totalBattery: { $sum: "$yield_data.battery" },
+            totalStructure: { $sum: "$yield_data.structure" },
           },
-          errorItems: {
-            $sum: { $cond: [{ $lt: ["$confidence", 50] }, 1, 0] },
-          },
-          totalMetals: { $sum: "$yield_data.metals" },
-          totalSemiconductors: { $sum: "$yield_data.semiconductors" },
-          totalBattery: { $sum: "$yield_data.battery" },
-          totalStructure: { $sum: "$yield_data.structure" },
         },
-      },
-    ]);
-
-    const result = stats[0] || {
-      totalItems: 0,
-      highConfidence: 0,
-      errorItems: 0,
-      totalMetals: 0,
-      totalSemiconductors: 0,
-      totalBattery: 0,
-      totalStructure: 0,
+      ]);
+      return (
+        stats[0] || {
+          totalItems: 0,
+          highConfidence: 0,
+          errorItems: 0,
+          totalMetals: 0,
+          totalSemiconductors: 0,
+          totalBattery: 0,
+          totalStructure: 0,
+        }
+      );
     };
+
+    const currentStats = await calculateStats(filter);
+    let comparison = "0";
+
+    if (previous) {
+      const prevFilter = { user: req.user._id, ...previous };
+      const prevStats = await calculateStats(prevFilter);
+      if (prevStats.totalItems > 0) {
+        const diff =
+          ((currentStats.totalItems - prevStats.totalItems) /
+            prevStats.totalItems) *
+          100;
+        comparison = (diff >= 0 ? "+" : "") + Math.round(diff);
+      } else if (currentStats.totalItems > 0) {
+        comparison = "+100";
+      }
+    }
+
     const detectionRate =
-      result.totalItems > 0
-        ? Math.round((result.highConfidence / result.totalItems) * 100) + "%"
+      currentStats.totalItems > 0
+        ? Math.round(
+            (currentStats.highConfidence / currentStats.totalItems) * 100,
+          ) + "%"
         : "0%";
 
     res.json({
-      totalItems: result.totalItems,
-      highConfidence: result.highConfidence,
-      errorItems: result.errorItems,
+      totalItems: currentStats.totalItems,
+      highConfidence: currentStats.highConfidence,
+      errorItems: currentStats.errorItems,
       detectionRate,
+      comparison,
       materialYield: {
-        metals: Math.round(result.totalMetals),
-        semiconductors: Math.round(result.totalSemiconductors),
-        battery: Math.round(result.totalBattery),
-        structure: Math.round(result.totalStructure),
+        metals: Math.round(currentStats.totalMetals),
+        semiconductors: Math.round(currentStats.totalSemiconductors),
+        battery: Math.round(currentStats.totalBattery),
+        structure: Math.round(currentStats.totalStructure),
       },
     });
   } catch (error) {
@@ -91,6 +138,11 @@ const getHistory = async (req, res) => {
     // Optional type filter
     if (req.query.type && req.query.type !== "All") {
       filter.product_type = req.query.type;
+    }
+
+    // Optional confidence filter
+    if (req.query.minConfidence) {
+      filter.confidence = { $gte: parseInt(req.query.minConfidence) };
     }
 
     // Optional search filter
@@ -148,8 +200,8 @@ const getHistory = async (req, res) => {
 // @access  Private
 const getRecent = async (req, res) => {
   try {
-    const dateFilter = getDateFilter(req.query.range);
-    const filter = { user: req.user._id, ...dateFilter };
+    const { current } = getDateFilters(req.query.range);
+    const filter = { user: req.user._id, ...current };
 
     const detections = await Detection.find(filter)
       .sort({ createdAt: -1 })
@@ -173,11 +225,8 @@ const getRecent = async (req, res) => {
 // @access  Private
 const getMaterials = async (req, res) => {
   try {
-    const dateFilter = getDateFilter(req.query.range);
-    const matchStage = { user: req.user._id };
-    if (dateFilter.createdAt) {
-      matchStage.createdAt = dateFilter.createdAt;
-    }
+    const { current } = getDateFilters(req.query.range);
+    const matchStage = { user: req.user._id, ...current };
 
     const result = await Detection.aggregate([
       { $match: matchStage },
@@ -201,8 +250,8 @@ const getMaterials = async (req, res) => {
 // @access  Private
 const getAlerts = async (req, res) => {
   try {
-    const dateFilter = getDateFilter(req.query.range);
-    const filter = { user: req.user._id, ...dateFilter };
+    const { current } = getDateFilters(req.query.range);
+    const filter = { user: req.user._id, ...current };
 
     const unknown = await Detection.countDocuments({
       ...filter,
