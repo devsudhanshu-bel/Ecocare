@@ -6,6 +6,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/app_button.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/validators.dart';
+import '../../l10n/app_localizations.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -38,6 +39,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
 
     ref.listen(authProvider, (previous, next) {
@@ -82,37 +84,38 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Welcome back',
-                          style: TextStyle(
+                          l10n.welcomeBack,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Sign in to continue to your account',
-                          style: TextStyle(fontSize: 14, color: Colors.grey),
+                          l10n.signinToContinue,
+                          style:
+                              const TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                       ),
                       const SizedBox(height: 32),
                       AppTextField(
                         controller: _emailController,
-                        label: 'Email Address',
-                        hint: 'email@domain.com',
+                        label: l10n.emailAddress,
+                        hintText: 'email@domain.com',
                         keyboardType: TextInputType.emailAddress,
                         validator: AppValidators.email,
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
                         controller: _passwordController,
-                        label: 'Password',
-                        hint: 'Your password',
+                        label: l10n.password,
+                        hintText: l10n.password,
                         obscureText: _obscurePassword,
                         validator: AppValidators.password,
                         suffixIcon: IconButton(
@@ -133,9 +136,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         alignment: Alignment.centerRight,
                         child: TextButton(
                           onPressed: () => context.push('/forgot-password'),
-                          child: const Text(
-                            'Forgot Password?',
-                            style: TextStyle(
+                          child: Text(
+                            l10n.forgotPassword,
+                            style: const TextStyle(
                               color: Colors.black,
                               fontWeight: FontWeight.w600,
                             ),
@@ -144,25 +147,25 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ),
                       const SizedBox(height: 16),
                       AppButton(
-                        text: 'Sign in',
+                        text: l10n.signin,
                         isLoading: authState.isLoading,
                         onPressed: _onLoginPressed,
                       ),
                       const SizedBox(height: 24),
-                      const Row(
+                      Row(
                         children: [
-                          Expanded(child: Divider(thickness: 1.2)),
+                          const Expanded(child: Divider(thickness: 1.2)),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              'or continue with',
-                              style: TextStyle(
+                              l10n.orContinueWith,
+                              style: const TextStyle(
                                 color: Colors.grey,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          Expanded(child: Divider(thickness: 1.2)),
+                          const Expanded(child: Divider(thickness: 1.2)),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -177,15 +180,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            "Don't have an account? ",
-                            style: TextStyle(color: Colors.grey),
+                          Text(
+                            l10n.dontHaveAccount,
+                            style: const TextStyle(color: Colors.grey),
                           ),
                           GestureDetector(
                             onTap: () => context.push('/signup'),
-                            child: const Text(
-                              'Sign up',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.signup,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black,
                               ),

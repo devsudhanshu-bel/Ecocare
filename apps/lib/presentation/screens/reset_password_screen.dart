@@ -101,7 +101,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 AppTextField(
                   controller: _passwordController,
                   label: 'New Password',
-                  hint: 'Min. 6 characters',
+                  hintText: 'Min. 6 characters',
                   obscureText: _obscurePassword,
                   validator: AppValidators.password,
                   suffixIcon: IconButton(
@@ -119,7 +119,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                 AppTextField(
                   controller: _confirmPasswordController,
                   label: 'Confirm Password',
-                  hint: 'Re-enter password',
+                  hintText: 'Re-enter password',
                   obscureText: _obscurePassword,
                   validator: AppValidators.password,
                 ),

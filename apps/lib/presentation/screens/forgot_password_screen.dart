@@ -84,7 +84,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 AppTextField(
                   controller: _emailController,
                   label: 'Email Address',
-                  hint: 'email@domain.com',
+                  hintText: 'email@domain.com',
                   keyboardType: TextInputType.emailAddress,
                   validator: AppValidators.email,
                 ),

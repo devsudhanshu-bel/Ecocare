@@ -86,7 +86,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                 AppTextField(
                   controller: _otpController,
                   label: 'Verification Code',
-                  hint: '123456',
+                  hintText: '123456',
                   keyboardType: TextInputType.number,
                   validator: (val) {
                     if (val == null || val.length != 6) {
@@ -110,7 +110,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
                             await ref
                                 .read(authRepositoryProvider)
                                 .forgotPassword(widget.email);
-                            if (mounted) {
+                            if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
                                     content: Text('Verification code resent')),

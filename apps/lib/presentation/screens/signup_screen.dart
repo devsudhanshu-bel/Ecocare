@@ -6,6 +6,7 @@ import '../widgets/app_text_field.dart';
 import '../widgets/app_button.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/validators.dart';
+import '../../l10n/app_localizations.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -41,6 +42,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
 
     ref.listen(authProvider, (previous, next) {
@@ -87,44 +89,45 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         ),
                       ),
                       const SizedBox(height: 32),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Create Account',
-                          style: TextStyle(
+                          l10n.createAccount,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Align(
+                      Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Join EcoCare to start tracking your impact',
-                          style: TextStyle(fontSize: 14, color: Colors.grey),
+                          l10n.joinEcoCare,
+                          style:
+                              const TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                       ),
                       const SizedBox(height: 32),
                       AppTextField(
                         controller: _nameController,
-                        label: 'Full Name',
-                        hint: 'John Doe',
+                        label: l10n.fullName,
+                        hintText: 'John Doe',
                         validator: AppValidators.name,
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
                         controller: _emailController,
-                        label: 'Email Address',
-                        hint: 'email@domain.com',
+                        label: l10n.emailAddress,
+                        hintText: 'email@domain.com',
                         keyboardType: TextInputType.emailAddress,
                         validator: AppValidators.email,
                       ),
                       const SizedBox(height: 20),
                       AppTextField(
                         controller: _passwordController,
-                        label: 'Password',
-                        hint: 'Min. 6 characters',
+                        label: l10n.password,
+                        hintText: l10n.min6Chars,
                         obscureText: _obscurePassword,
                         validator: AppValidators.password,
                         suffixIcon: IconButton(
@@ -143,25 +146,25 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       ),
                       const SizedBox(height: 32),
                       AppButton(
-                        text: 'Sign up',
+                        text: l10n.signup,
                         isLoading: authState.isLoading,
                         onPressed: _onSignupPressed,
                       ),
                       const SizedBox(height: 24),
-                      const Row(
+                      Row(
                         children: [
-                          Expanded(child: Divider(thickness: 1.2)),
+                          const Expanded(child: Divider(thickness: 1.2)),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              'or continue with',
-                              style: TextStyle(
+                              l10n.orContinueWith,
+                              style: const TextStyle(
                                 color: Colors.grey,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          Expanded(child: Divider(thickness: 1.2)),
+                          const Expanded(child: Divider(thickness: 1.2)),
                         ],
                       ),
                       const SizedBox(height: 24),
@@ -176,15 +179,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text(
-                            "Already have an account? ",
-                            style: TextStyle(color: Colors.grey),
+                          Text(
+                            l10n.alreadyHaveAccount,
+                            style: const TextStyle(color: Colors.grey),
                           ),
                           GestureDetector(
                             onTap: () => context.push('/login'),
-                            child: const Text(
-                              'Login',
-                              style: TextStyle(
+                            child: Text(
+                              l10n.login,
+                              style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.black,
                               ),
