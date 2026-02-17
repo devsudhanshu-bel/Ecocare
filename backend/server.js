@@ -43,6 +43,8 @@ app.use(express.json());
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/user", require("./routes/userRoutes"));
 app.use("/api/dashboard", require("./routes/dashboardRoutes"));
+app.use("/api/notifications", require("./routes/notificationRoutes"));
+app.use("/api/reports", require("./routes/reportRoutes"));
 
 // Error handling middleware (must be after routes)
 const { errorHandler } = require("./middleware/errorMiddleware");
@@ -75,3 +77,16 @@ connectDB()
     console.error("Database connection failed:", err.message);
     process.exit(1);
   });
+
+// Handle unhandled promise rejections
+process.on("unhandledRejection", (err, promise) => {
+  console.error(`Unhandled Rejection: ${err.message}`);
+  // Close server & exit process if critical
+  // server.close(() => process.exit(1));
+});
+
+// Handle uncaught exceptions
+process.on("uncaughtException", (err) => {
+  console.error(`Uncaught Exception: ${err.message}`);
+  // process.exit(1);
+});
