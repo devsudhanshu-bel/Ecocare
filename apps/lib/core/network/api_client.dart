@@ -10,10 +10,11 @@ class ApiClient {
       : _dio = Dio(
           BaseOptions(
             baseUrl: ApiConstants.baseUrl,
-            connectTimeout: const Duration(seconds: 10),
-            receiveTimeout: const Duration(seconds: 10),
+            connectTimeout: const Duration(seconds: 15),
+            receiveTimeout: const Duration(seconds: 15),
             headers: {
               'Content-Type': 'application/json',
+              'Accept': 'application/json',
             },
           ),
         ) {
@@ -28,16 +29,47 @@ class ApiClient {
           return handler.next(options);
         },
         onError: (DioException e, handler) async {
+          final errorMessage = _getErrorMessage(e);
+
           if (e.response?.statusCode == 401) {
-            // Unauthenticated - clear token and notify app
+            // Unauthenticated - clear token
             final secureStorage = getIt<SecureStorageService>();
             await secureStorage.delete('token');
-            // User profile can stay for now, but token removal will trigger Unauthenticated state on next AppStarted or check
           }
-          return handler.next(e);
+
+          // Wrap error in a more descriptive message for the repository layer
+          return handler.next(
+            e.copyWith(message: errorMessage),
+          );
         },
       ),
     );
+
+    // Optional: Add logging interceptor in debug mode
+    // if (kDebugMode) {
+    //   _dio.interceptors.add(LogInterceptor(responseBody: true, requestBody: true));
+    // }
+  }
+
+  String _getErrorMessage(DioException e) {
+    switch (e.type) {
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+        return 'Connection timed out. Please check your internet.';
+      case DioExceptionType.badResponse:
+        final data = e.response?.data;
+        if (data is Map && data.containsKey('message')) {
+          return data['message'];
+        }
+        return 'Server error: ${e.response?.statusCode}';
+      case DioExceptionType.cancel:
+        return 'Request cancelled';
+      case DioExceptionType.connectionError:
+        return 'No internet connection. Please try again.';
+      default:
+        return 'Something went wrong. Please try again.';
+    }
   }
 
   Dio get client => _dio;

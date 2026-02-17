@@ -1,18 +1,18 @@
-import 'product_model.dart';
-
-class PaginatedProductResponse {
-  final List<Product> data;
+class PaginatedResponse<T> {
+  final List<T> data;
   final PaginationMetadata pagination;
 
-  PaginatedProductResponse({
+  PaginatedResponse({
     required this.data,
     required this.pagination,
   });
 
-  factory PaginatedProductResponse.fromJson(Map<String, dynamic> json) {
-    return PaginatedProductResponse(
-      data:
-          (json['data'] as List).map((item) => Product.fromJson(item)).toList(),
+  factory PaginatedResponse.fromJson(
+    Map<String, dynamic> json,
+    T Function(Map<String, dynamic>) fromJsonT,
+  ) {
+    return PaginatedResponse<T>(
+      data: (json['data'] as List).map((item) => fromJsonT(item)).toList(),
       pagination: PaginationMetadata.fromJson(json['pagination']),
     );
   }

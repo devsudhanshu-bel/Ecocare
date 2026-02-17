@@ -45,4 +45,11 @@ class ApiConstants {
   static const String materialsEndpoint = '/dashboard/materials';
   static const String alertsEndpoint = '/dashboard/alerts';
   static const String accuracyEndpoint = '/dashboard/accuracy';
+
+  // Notifications
+  static const String notificationsEndpoint = '/notifications';
+  static String notificationReadEndpoint(String id) =>
+      '/notifications/$id/read';
+  static const String notificationReadAllEndpoint = '/notifications/read-all';
+  static const String reportCSVEndpoint = '/reports/csv';
 }
