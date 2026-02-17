@@ -1,0 +1,111 @@
+{
+  "@@locale": "hi",
+  "appTitle": "ईकोकेयर",
+  "dashboard": "डैशबोर्ड",
+  "history": "इतिहास",
+  "settings": "सेटिंग्स",
+  "profile": "प्रोफ़ाइल",
+  "notifications": "नोटिफिकेशन",
+  "logout": "लॉगआउट",
+  "share": "शेयर",
+  "search": "खोजें",
+  "retry": "फिर से कोशिश करें",
+  "todayDetectionRate": "आज की पहचान दर",
+  "totalItemsAnalysed": "कुल विश्लेषित वस्तुएं",
+  "errorUnknownItems": "त्रुटि / अज्ञात वस्तुएं",
+  "monthly": "मासिक",
+  "yearly": "वार्षिक",
+  "lifetime": "जीवनकाल",
+  "general": "सामान्य",
+  "monthOverMonth": "{value}% पिछले महीने की तुलना में",
+  "@monthOverMonth": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTitle1": "सटीक पहचान",
+  "welcomeDesc1": "आधुनिक सर्किट और दुर्लभ पृथ्वी सामग्री की उन्नत एआई-संचालित पहचान।",
+  "welcomeTitle2": "स्मार्ट रिकवरी",
+  "welcomeDesc2": "रीयल-टाइम एनालिटिक्स और मटीरियल यील्ड रिपोर्ट के साथ अपने संसाधन निष्कर्षण को अनुकूलित करें।",
+  "welcomeTitle3": "सतत भविष्य",
+  "welcomeDesc3": "अपने पारिस्थितिक पदचिह्न को ट्रैक करें और इलेक्ट्रॉनिक्स में एक चक्रीय अर्थव्यवस्था में योगदान दें।",
+  "alertsAndNotifications": "अलर्ट और सूचनाएं",
+  "noAlerts": "कोई अलर्ट नहीं",
+  "unknownItemsDetected": "अज्ञात वस्तुएं मिलीं: {count}",
+  "@unknownItemsDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowConfidenceDetections": "कम विश्वास पहचान: {count}",
+  "@lowConfidenceDetections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatedScansRequired": "बार-बार स्कैन की आवश्यकता: {count}",
+  "@repeatedScansRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recentItemsDetected": "हाल ही में मिली वस्तुएं",
+  "source": "स्रोत",
+  "timestamps": "समय टिकट",
+  "noRecentDetections": "कोई हालिया पहचान नहीं",
+  "accuracyTrend": "सटीकता रुझान",
+  "materialsDetected": "सामग्री मिली",
+  "markAllAsRead": "सभी को पढ़ा हुआ मानें",
+  "noNotificationsYet": "अभी तक कोई सूचना नहीं",
+  "noNotificationsDesc": "जब कुछ महत्वपूर्ण होगा तो हम आपको सूचित करेंगे।",
+  "detectionHistory": "पहचान इतिहास",
+  "searchHint": "ब्रांड या मॉडल खोजें...",
+  "all": "सभी",
+  "smartphone": "स्मार्टफोन",
+  "laptop": "लैपटॉप",
+  "tablet": "टैबलेट",
+  "anyConfidence": "कोई भी विश्वास",
+  "noHistoryFound": "कोई इतिहास आइटम नहीं मिला",
+  "clearFilters": "फ़िल्टर साफ़ करें",
+  "historyTourDesc": "अपने सभी पिछले डिवाइस पहचान और सामग्री रिकवरी रिपोर्ट यहां एक्सेस करें।",
+  "notificationsTourDesc": "नई पहचान और सिस्टम स्थिति के बारे में रीयल-टाइम अलर्ट के साथ अपडेट रहें।",
+  "statsTourDesc": "एक नज़र में अपनी दैनिक पहचान दर और कुल रिकवर की गई सामग्री की निगरानी करें।",
+  "accountProfile": "खाता प्रोफ़ाइल",
+  "editProfile": "प्रोफ़ाइल संपादित करें",
+  "changePassword": "पासवर्ड बदलें",
+  "welcomeBack": "वापसी पर स्वागत है",
+  "signinToContinue": "अपने खाते में जारी रखने के लिए साइन इन करें",
+  "emailAddress": "ईमेल पता",
+  "password": "पासवर्ड",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "signin": "साइन इन करें",
+  "orContinueWith": "या इसके साथ जारी रखें",
+  "google": "गूगल",
+  "dontHaveAccount": "खाता नहीं है? ",
+  "createAccount": "खाता बनाएं",
+  "joinEcoCare": "अपने प्रभाव को ट्रैक करना शुरू करने के लिए ईकोकेयर से जुड़ें",
+  "fullName": "पूरा नाम",
+  "alreadyHaveAccount": "पहले से ही एक खाता है? ",
+  "language": "भाषा",
+  "english": "अंग्रेज़ी",
+  "hindi": "हिन्दी",
+  "notAuthenticated": "प्रमाणित नहीं",
+  "min6Chars": "कम से कम 6 अक्षर",
+  "login": "लॉगिन",
+  "signup": "साइन अप करें",
+  "weekly": "साप्ताहिक",
+  "settingsSymbol": "सेटिंग्स",
+  "skip": "छोड़ें",
+  "getStarted": "शुरू करें",
+  "next": "अगला",
+  "noInternet": "कोई इंटरनेट कनेक्शन नहीं",
+  "offline": "ऑफ़लाइन"
+}

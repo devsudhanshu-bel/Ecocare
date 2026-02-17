@@ -1,0 +1,111 @@
+{
+  "@@locale": "en",
+  "appTitle": "EcoCare",
+  "dashboard": "Dashboard",
+  "history": "History",
+  "settings": "Settings",
+  "profile": "Profile",
+  "notifications": "Notifications",
+  "logout": "Logout",
+  "share": "Share",
+  "search": "Search",
+  "retry": "Retry",
+  "todayDetectionRate": "Today's Detection Rate",
+  "totalItemsAnalysed": "Total Items Analysed",
+  "errorUnknownItems": "Error / Unknown Items",
+  "monthly": "Monthly",
+  "yearly": "Yearly",
+  "lifetime": "Lifetime",
+  "general": "General",
+  "monthOverMonth": "{value}% month over month",
+  "@monthOverMonth": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTitle1": "Precision Detection",
+  "welcomeDesc1": "Advanced AI-powered identification of modern circuitry and rare earth materials.",
+  "welcomeTitle2": "Smart Recovery",
+  "welcomeDesc2": "Optimize your resource extraction with real-time analytics and material yield reports.",
+  "welcomeTitle3": "Sustainable Future",
+  "welcomeDesc3": "Track your ecological footprint and contribute to a circular economy in electronics.",
+  "alertsAndNotifications": "Alerts & Notifications",
+  "noAlerts": "No alerts",
+  "unknownItemsDetected": "Unknown Items Detected: {count}",
+  "@unknownItemsDetected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lowConfidenceDetections": "Low Confidence Detections: {count}",
+  "@lowConfidenceDetections": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatedScansRequired": "Repeated Scans Required: {count}",
+  "@repeatedScansRequired": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recentItemsDetected": "Recent Items Detected",
+  "source": "Source",
+  "timestamps": "Time Stamps",
+  "noRecentDetections": "No recent detections",
+  "accuracyTrend": "Accuracy Trend",
+  "materialsDetected": "Materials Detected",
+  "markAllAsRead": "Mark all as read",
+  "noNotificationsYet": "No notifications yet",
+  "noNotificationsDesc": "We will notify you when something important happens.",
+  "detectionHistory": "Detection History",
+  "searchHint": "Search brand or model...",
+  "all": "All",
+  "smartphone": "Smartphone",
+  "laptop": "Laptop",
+  "tablet": "Tablet",
+  "anyConfidence": "Any Confidence",
+  "noHistoryFound": "No history items found",
+  "clearFilters": "Clear Filters",
+  "historyTourDesc": "Access all your previous device detections and material recovery reports here.",
+  "notificationsTourDesc": "Stay updated with real-time alerts about new detections and system status.",
+  "statsTourDesc": "Monitor your daily detection rates and total recovered materials at a glance.",
+  "accountProfile": "Account Profile",
+  "editProfile": "Edit Profile",
+  "changePassword": "Change Password",
+  "welcomeBack": "Welcome back",
+  "signinToContinue": "Sign in to continue to your account",
+  "emailAddress": "Email Address",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "signin": "Sign in",
+  "orContinueWith": "or continue with",
+  "google": "Google",
+  "dontHaveAccount": "Don't have an account? ",
+  "createAccount": "Create Account",
+  "joinEcoCare": "Join EcoCare to start tracking your impact",
+  "fullName": "Full Name",
+  "alreadyHaveAccount": "Already have an account? ",
+  "language": "Language",
+  "english": "English",
+  "hindi": "Hindi",
+  "notAuthenticated": "Not authenticated",
+  "min6Chars": "Min. 6 characters",
+  "login": "Login",
+  "signup": "Sign up",
+  "weekly": "Weekly",
+  "settingsSymbol": "Settings",
+  "skip": "Skip",
+  "getStarted": "Get Started",
+  "next": "Next",
+  "noInternet": "No Internet Connection",
+  "offline": "Offline"
+}
