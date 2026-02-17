@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/api_constants.dart';
 import '../../core/network/api_client.dart';
@@ -146,6 +147,42 @@ class AuthRepositoryImpl implements AuthRepository {
             e.response?.data['message'] ?? 'Failed to reset password');
       }
       throw Exception('Failed to reset password: $e');
+    }
+  }
+
+  @override
+  Future<UserModel> updateProfile(
+      {String? name, String? email, XFile? image}) async {
+    try {
+      dynamic data;
+      if (image != null) {
+        data = FormData.fromMap({
+          if (name != null) 'name': name,
+          if (email != null) 'email': email,
+          'image':
+              await MultipartFile.fromFile(image.path, filename: image.name),
+        });
+      } else {
+        data = {
+          if (name != null) 'name': name,
+          if (email != null) 'email': email,
+        };
+      }
+
+      final response = await _apiClient.client.put(
+        ApiConstants.userEndpoint,
+        data: data,
+      );
+
+      final user = UserModel.fromJson(response.data);
+      await _saveUser(user);
+      return user;
+    } catch (e) {
+      if (e is DioException) {
+        throw Exception(e.response?.data['message'] ??
+            'Profile update failed: ${e.message}');
+      }
+      throw Exception('Profile update failed: $e');
     }
   }
 
