@@ -4,12 +4,14 @@ class DashboardStats extends Equatable {
   final int totalItems;
   final String detectionRate;
   final int errorItems;
+  final String comparison;
   final MaterialYield materialYield;
 
   const DashboardStats({
     required this.totalItems,
     required this.detectionRate,
     required this.errorItems,
+    required this.comparison,
     required this.materialYield,
   });
 
@@ -18,6 +20,7 @@ class DashboardStats extends Equatable {
       totalItems: json['totalItems'] ?? 0,
       detectionRate: json['detectionRate'] ?? '0%',
       errorItems: json['errorItems'] ?? 0,
+      comparison: json['comparison'] ?? '0',
       materialYield: MaterialYield.fromJson(json['materialYield'] ?? {}),
     );
   }
@@ -26,19 +29,21 @@ class DashboardStats extends Equatable {
     int? totalItems,
     String? detectionRate,
     int? errorItems,
+    String? comparison,
     MaterialYield? materialYield,
   }) {
     return DashboardStats(
       totalItems: totalItems ?? this.totalItems,
       detectionRate: detectionRate ?? this.detectionRate,
       errorItems: errorItems ?? this.errorItems,
+      comparison: comparison ?? this.comparison,
       materialYield: materialYield ?? this.materialYield,
     );
   }
 
   @override
   List<Object> get props =>
-      [totalItems, detectionRate, errorItems, materialYield];
+      [totalItems, detectionRate, errorItems, comparison, materialYield];
 }
 
 class MaterialYield extends Equatable {

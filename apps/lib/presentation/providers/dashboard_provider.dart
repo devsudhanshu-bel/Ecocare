@@ -8,19 +8,22 @@ part 'dashboard_provider.g.dart';
 class Dashboard extends _$Dashboard {
   @override
   FutureOr<DashboardState> build() async {
-    return _fetchData();
+    return _fetchData('today');
   }
 
-  Future<DashboardState> _fetchData() async {
+  String _currentRange = 'today';
+
+  Future<DashboardState> _fetchData(String range) async {
+    _currentRange = range;
     final repository = ref.read(dashboardRepositoryProvider);
 
     try {
       final results = await Future.wait([
-        repository.getStats(),
+        repository.getStats(range: range),
         repository.getHistory(),
-        repository.getRecent(),
-        repository.getMaterials(),
-        repository.getAlerts(),
+        repository.getRecent(range: range),
+        repository.getMaterials(range: range),
+        repository.getAlerts(range: range),
         repository.getAccuracy(),
       ]);
 
@@ -39,6 +42,11 @@ class Dashboard extends _$Dashboard {
 
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() async => await _fetchData());
+    state = await AsyncValue.guard(() async => await _fetchData(_currentRange));
+  }
+
+  Future<void> setRange(String range) async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() async => await _fetchData(range));
   }
 }

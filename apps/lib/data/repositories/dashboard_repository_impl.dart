@@ -4,6 +4,7 @@ import '../../core/network/api_client.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../../domain/entities/dashboard_stats.dart';
 import '../models/paginated_response.dart';
+import '../models/product_model.dart';
 
 class DashboardRepositoryImpl implements DashboardRepository {
   final ApiClient _apiClient;
@@ -11,10 +12,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
   DashboardRepositoryImpl(this._apiClient);
 
   @override
-  Future<DashboardStats> getStats() async {
+  Future<DashboardStats> getStats({String range = 'today'}) async {
     try {
-      final response =
-          await _apiClient.client.get(ApiConstants.dashboardStatsEndpoint);
+      final response = await _apiClient.client.get(
+        ApiConstants.dashboardStatsEndpoint,
+        queryParameters: {'range': range.toLowerCase()},
+      );
       return DashboardStats.fromJson(response.data);
     } catch (e) {
       if (e is DioException) {
@@ -26,18 +29,27 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<PaginatedProductResponse> getHistory(
-      {int page = 1, int limit = 20}) async {
+  Future<PaginatedResponse<Product>> getHistory({
+    int page = 1,
+    int limit = 20,
+    String? type,
+    String? search,
+    int? minConfidence,
+  }) async {
     try {
       final response = await _apiClient.client.get(
         ApiConstants.historyEndpoint,
         queryParameters: {
           'page': page,
           'limit': limit,
+          if (type != null && type != 'All') 'type': type,
+          if (search != null && search.isNotEmpty) 'search': search,
+          if (minConfidence != null) 'minConfidence': minConfidence,
         },
       );
 
-      return PaginatedProductResponse.fromJson(response.data);
+      return PaginatedResponse<Product>.fromJson(
+          response.data, Product.fromJson);
     } catch (e) {
       if (e is DioException) {
         throw Exception(e.response?.data['message'] ??
@@ -48,9 +60,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getRecent() async {
+  Future<List<Map<String, dynamic>>> getRecent({String range = 'today'}) async {
     try {
-      final response = await _apiClient.client.get(ApiConstants.recentEndpoint);
+      final response = await _apiClient.client.get(
+        ApiConstants.recentEndpoint,
+        queryParameters: {'range': range.toLowerCase()},
+      );
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
       }
@@ -65,10 +80,13 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getMaterials() async {
+  Future<List<Map<String, dynamic>>> getMaterials(
+      {String range = 'today'}) async {
     try {
-      final response =
-          await _apiClient.client.get(ApiConstants.materialsEndpoint);
+      final response = await _apiClient.client.get(
+        ApiConstants.materialsEndpoint,
+        queryParameters: {'range': range.toLowerCase()},
+      );
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
       }
@@ -83,9 +101,12 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<Map<String, int>> getAlerts() async {
+  Future<Map<String, int>> getAlerts({String range = 'today'}) async {
     try {
-      final response = await _apiClient.client.get(ApiConstants.alertsEndpoint);
+      final response = await _apiClient.client.get(
+        ApiConstants.alertsEndpoint,
+        queryParameters: {'range': range.toLowerCase()},
+      );
       if (response.data is Map) {
         return Map<String, int>.from(response.data
             .map((key, value) => MapEntry(key, value is int ? value : 0)));

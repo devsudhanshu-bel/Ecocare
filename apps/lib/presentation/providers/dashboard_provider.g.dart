@@ -6,7 +6,7 @@ part of 'dashboard_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$dashboardHash() => r'1574b10179363e9cf452eb31ca024a42d3ee43bc';
+String _$dashboardHash() => r'dc9aedbb5a56bbda4348e8d0a1c4e336082d557a';
 
 /// See also [Dashboard].
 @ProviderFor(Dashboard)
