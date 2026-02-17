@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 
 class ApiConstants {
@@ -20,7 +19,8 @@ class ApiConstants {
 
     // Default emulator/simulator hosts
     if (kIsWeb) return 'http://localhost:5000';
-    if (Platform.isAndroid) return 'http://10.0.2.2:5000';
+    // Platform.isAndroid logic is handled dynamically in main.dart via DeviceInfoPlugin
+    // This avoids forcing 10.0.2.2 on physical devices
     return 'http://localhost:5000';
   }
 

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class TopDetectedMaterialsChart extends StatelessWidget {
   final List<Map<String, dynamic>> materials;
@@ -8,6 +9,9 @@ class TopDetectedMaterialsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
     // Use backend data or show empty state
     final labels =
         materials.map((m) => (m['label'] ?? 'Unknown') as String).toList();
@@ -22,23 +26,30 @@ class TopDetectedMaterialsChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Top Detected Categories',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            l10n.topDetectedCategories, // Localized
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 16),
           if (materials.isEmpty)
-            const SizedBox(
+            SizedBox(
               height: 200,
               child: Center(
-                child: Text('No detection data yet',
-                    style: TextStyle(color: Colors.grey)),
+                child: Text(
+                  l10n.noDetectionData, // Localized
+                  style: TextStyle(color: theme.colorScheme.secondary),
+                ),
               ),
             )
           else
@@ -55,7 +66,7 @@ class TopDetectedMaterialsChart extends StatelessWidget {
                     horizontalInterval: interval,
                     getDrawingHorizontalLine: (value) {
                       return FlLine(
-                        color: Colors.grey.shade300,
+                        color: theme.dividerColor.withValues(alpha: 0.2),
                         strokeWidth: 1,
                       );
                     },
@@ -74,7 +85,10 @@ class TopDetectedMaterialsChart extends StatelessWidget {
                         getTitlesWidget: (value, meta) {
                           return Text(
                             value.toInt().toString(),
-                            style: const TextStyle(fontSize: 10),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: theme.colorScheme.secondary,
+                            ),
                           );
                         },
                       ),
@@ -95,7 +109,10 @@ class TopDetectedMaterialsChart extends StatelessWidget {
                               angle: -0.6,
                               child: Text(
                                 labels[idx],
-                                style: const TextStyle(fontSize: 10),
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: theme.colorScheme.secondary,
+                                ),
                               ),
                             ),
                           );
@@ -111,8 +128,14 @@ class TopDetectedMaterialsChart extends StatelessWidget {
                         BarChartRodData(
                           toY: values[index],
                           width: 14,
-                          color: Colors.black,
+                          color: theme.colorScheme.primary,
                           borderRadius: BorderRadius.circular(4),
+                          backDrawRodData: BackgroundBarChartRodData(
+                            show: true,
+                            toY: maxY,
+                            color: theme.colorScheme.surfaceContainerHighest
+                                .withValues(alpha: 0.2),
+                          ),
                         ),
                       ],
                     ),

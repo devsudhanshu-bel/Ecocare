@@ -7,6 +7,7 @@ import '../widgets/app_button.dart';
 import '../../core/utils/app_toast.dart';
 import '../../core/utils/validators.dart';
 import '../../l10n/app_localizations.dart';
+import '../../core/theme/app_theme.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -44,15 +45,15 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final authState = ref.watch(authProvider);
+    final theme = Theme.of(context);
+    final colors = theme.extension<CustomColors>()!;
 
     ref.listen(authProvider, (previous, next) {
       if (next is AsyncError) {
-        debugPrint('Signup Error: ${next.error}');
-        debugPrint('Stacktrace: ${next.stackTrace}');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(next.error.toString()),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: theme.colorScheme.error,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -60,10 +61,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     });
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.surface,
         elevation: 0,
+        iconTheme: theme.iconTheme,
       ),
       body: SafeArea(
         child: Center(
@@ -77,42 +79,32 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 20),
-                      Image.asset('assets/Logo.png', height: 90),
+                      const SizedBox(height: 10),
+                      Image.asset('assets/Logo.png', height: 80),
                       const SizedBox(height: 16),
-                      const Text(
-                        'EcoCare',
+                      Text(
+                        l10n.createAccount, // Localized
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.w800,
                           letterSpacing: -0.5,
+                          color: theme.colorScheme.onSurface,
                         ),
                       ),
-                      const SizedBox(height: 32),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          l10n.createAccount,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          l10n.joinEcoCare,
-                          style:
-                              const TextStyle(fontSize: 14, color: Colors.grey),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.joinEcoCare, // Localized
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: theme.colorScheme.secondary,
                         ),
                       ),
                       const SizedBox(height: 32),
                       AppTextField(
                         controller: _nameController,
                         label: l10n.fullName,
-                        hintText: 'John Doe',
+                        hintText: l10n.enterName, // Localized
                         validator: AppValidators.name,
                       ),
                       const SizedBox(height: 20),
@@ -127,7 +119,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       AppTextField(
                         controller: _passwordController,
                         label: l10n.password,
-                        hintText: l10n.min6Chars,
+                        hintText: l10n.min6Chars, // Localized
                         obscureText: _obscurePassword,
                         validator: AppValidators.password,
                         suffixIcon: IconButton(
@@ -135,7 +127,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                             _obscurePassword
                                 ? Icons.visibility_off
                                 : Icons.visibility,
-                            color: Colors.grey,
+                            color:
+                                theme.iconTheme.color?.withValues(alpha: 0.5),
                           ),
                           onPressed: () {
                             setState(() {
@@ -144,7 +137,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           },
                         ),
                       ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 24),
                       AppButton(
                         text: l10n.signup,
                         isLoading: authState.isLoading,
@@ -153,25 +146,32 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                       const SizedBox(height: 24),
                       Row(
                         children: [
-                          const Expanded(child: Divider(thickness: 1.2)),
+                          Expanded(
+                              child: Divider(
+                                  thickness: 1.2,
+                                  color: theme.colorScheme.outlineVariant)),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
                               l10n.orContinueWith,
-                              style: const TextStyle(
-                                color: Colors.grey,
+                              style: TextStyle(
+                                color: theme.colorScheme.secondary,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
                           ),
-                          const Expanded(child: Divider(thickness: 1.2)),
+                          Expanded(
+                              child: Divider(
+                                  thickness: 1.2,
+                                  color: theme.colorScheme.outlineVariant)),
                         ],
                       ),
                       const SizedBox(height: 24),
                       AppButton(
-                        text: 'Google',
-                        backgroundColor: const Color(0xFFF5F5F5),
-                        textColor: Colors.black,
+                        text: l10n.google,
+                        backgroundColor:
+                            colors.googleButton ?? const Color(0xFFF5F5F5),
+                        textColor: colors.googleButtonText ?? Colors.black,
                         icon: Image.asset('assets/google.png', height: 20),
                         onPressed: () => AppToast.showComingSoon(context),
                       ),
@@ -181,15 +181,16 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         children: [
                           Text(
                             l10n.alreadyHaveAccount,
-                            style: const TextStyle(color: Colors.grey),
+                            style:
+                                TextStyle(color: theme.colorScheme.secondary),
                           ),
                           GestureDetector(
                             onTap: () => context.push('/login'),
                             child: Text(
                               l10n.login,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.bold,
-                                color: Colors.black,
+                                color: theme.colorScheme.onSurface,
                               ),
                             ),
                           ),

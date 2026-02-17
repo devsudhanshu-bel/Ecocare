@@ -49,7 +49,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     tutorialCoachMark = TutorialCoachMark(
       targets: targets,
       colorShadow: AppColors.primary,
-      textSkip: "SKIP",
+      textSkip: l10n.skip,
       paddingFocus: 10,
       opacityShadow: 0.8,
       onFinish: () {
@@ -143,15 +143,17 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget build(BuildContext context) {
     final dashboardState = ref.watch(dashboardProvider);
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: _buildAppBar(context),
       body: dashboardState.when(
         data: (state) {
           if (state is DashboardLoading) {
-            return const Center(
-                child: CircularProgressIndicator(color: Colors.black));
+            return Center(
+                child: CircularProgressIndicator(
+                    color: theme.colorScheme.onSurface));
           }
           if (state is DashboardError) {
             return Center(
@@ -183,8 +185,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           }
           return const SizedBox.shrink();
         },
-        loading: () =>
-            const Center(child: CircularProgressIndicator(color: Colors.black)),
+        loading: () => Center(
+            child:
+                CircularProgressIndicator(color: theme.colorScheme.onSurface)),
         error: (err, stack) => Center(child: Text(err.toString())),
       ),
     );
@@ -192,8 +195,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   AppBar _buildAppBar(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = theme.extension<CustomColors>()!;
+
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.appBarTheme.backgroundColor,
       elevation: 0,
       leading: Padding(
         padding: const EdgeInsets.only(left: 12),
@@ -201,8 +207,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       ),
       title: Text(
         l10n.appTitle,
-        style: const TextStyle(
-          color: Colors.black,
+        style: TextStyle(
+          color: theme.appBarTheme.titleTextStyle?.color,
           fontWeight: FontWeight.w800,
           fontSize: 20,
         ),
@@ -243,7 +249,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: Colors.black,
+                color: theme.colorScheme.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -264,8 +270,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               key: _notificationKey,
               icon: Stack(
                 children: [
-                  const Icon(Icons.notifications_none_outlined,
-                      color: Colors.black),
+                  Icon(Icons.notifications_none_outlined,
+                      color: theme.iconTheme.color),
                   if (unreadCount > 0)
                     Positioned(
                       right: 0,
@@ -273,7 +279,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
-                          color: Colors.red,
+                          color: colors.success ??
+                              Colors
+                                  .red, // Using success but red is standard for badge
                           borderRadius: BorderRadius.circular(10),
                         ),
                         constraints: const BoxConstraints(
@@ -304,11 +312,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          icon: const CircleAvatar(
+          icon: CircleAvatar(
             radius: 18,
-            backgroundColor: Color(0xFFF0F0F0),
-            child: Icon(Icons.person_outline, color: Colors.black, size: 20),
+            backgroundColor: theme.colorScheme.surfaceContainerHighest,
+            child: Icon(Icons.person_outline,
+                color: theme.colorScheme.onSurfaceVariant, size: 20),
           ),
+          color: theme.popupMenuTheme.color ?? theme.colorScheme.surface,
           onSelected: (value) {
             if (value == 'logout') {
               ref.read(authProvider.notifier).logout();
@@ -321,9 +331,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               value: 'settings',
               child: Row(
                 children: [
-                  const Icon(Icons.settings_outlined, size: 20),
+                  Icon(Icons.settings_outlined,
+                      size: 20, color: theme.colorScheme.onSurface),
                   const SizedBox(width: 12),
-                  Text(l10n.settings),
+                  Text(l10n.settings,
+                      style: TextStyle(color: theme.colorScheme.onSurface)),
                 ],
               ),
             ),
@@ -331,10 +343,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               value: 'logout',
               child: Row(
                 children: [
-                  const Icon(Icons.logout, size: 20, color: Colors.redAccent),
+                  Icon(Icons.logout, size: 20, color: theme.colorScheme.error),
                   const SizedBox(width: 12),
                   Text(l10n.logout,
-                      style: const TextStyle(color: Colors.redAccent)),
+                      style: TextStyle(color: theme.colorScheme.error)),
                 ],
               ),
             ),
@@ -382,11 +394,13 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
     return _AnimatedPage(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: RefreshIndicator(
-          color: Colors.black,
+          color: theme.colorScheme.primary,
           onRefresh: widget.onRefresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(
@@ -410,6 +424,10 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
   }
 
   Widget _buildFiltersAndSearch(BuildContext context, AppLocalizations l10n) {
+    var todayLabel = l10n.todayDetectionRate.split(' ')[0];
+    // Fallback if split fails or localization structure changes
+    if (todayLabel.isEmpty) todayLabel = "Today";
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -417,8 +435,7 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _filterChip('Today',
-                  label: l10n.todayDetectionRate.split(' ')[0]), // "Today"
+              _filterChip('Today', label: todayLabel), // "Today"
               const SizedBox(width: 8),
               _filterChip('Week', label: l10n.weekly),
               const SizedBox(width: 8),
@@ -431,7 +448,7 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
               Container(
                 width: 1,
                 height: 24,
-                color: Colors.grey.shade300,
+                color: Theme.of(context).dividerColor,
                 margin: const EdgeInsets.symmetric(horizontal: 4),
               ),
               const SizedBox(width: 8),
@@ -448,9 +465,10 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
         TextField(
           decoration: InputDecoration(
             hintText: '${l10n.search}...',
-            prefixIcon: const Icon(Icons.search, size: 20, color: Colors.grey),
+            prefixIcon: Icon(Icons.search,
+                size: 20, color: Theme.of(context).hintColor),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Theme.of(context).colorScheme.surface,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide.none,
@@ -466,6 +484,7 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
       {String? label, VoidCallback? onTap, Key? key}) {
     final isSelected = _selectedRange == value;
     final displayLabel = label ?? value;
+    final theme = Theme.of(context);
 
     return InkWell(
       key: key,
@@ -480,16 +499,22 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.black : Colors.white,
+          color: isSelected
+              ? theme.colorScheme.onSurface
+              : theme.colorScheme.surface,
           borderRadius: BorderRadius.circular(12),
-          border: isSelected ? null : Border.all(color: Colors.grey.shade200),
+          border: isSelected
+              ? null
+              : Border.all(color: theme.colorScheme.outlineVariant),
         ),
         child: Text(
           displayLabel,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: isSelected ? Colors.white : Colors.black87,
+            color: isSelected
+                ? theme.colorScheme.surface
+                : theme.colorScheme.onSurface,
           ),
         ),
       ),
@@ -499,6 +524,7 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
   Widget _buildStatCards(BuildContext context, AppLocalizations l10n,
       {Key? key}) {
     final stats = widget.stats;
+    final colors = Theme.of(context).extension<CustomColors>()!;
 
     return Column(
       key: key,
@@ -507,10 +533,11 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
           title: l10n.todayDetectionRate,
           value: stats.detectionRate,
           subtitle: stats.comparison != '0'
-              ? '${stats.comparison}% vs last period'
-              : 'Consistent with last period',
+              ? '${stats.comparison}% ${l10n.vsLastPeriod}'
+              : l10n.consistentWithLastPeriod,
           icon: Icons.analytics_outlined,
-          color: Colors.blueAccent,
+          color:
+              colors.info ?? Colors.blueAccent, // Use custom color or fallback
           isPositive: !stats.comparison.startsWith('-'),
         ),
         const SizedBox(height: 16),
@@ -518,19 +545,19 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
           title: l10n.totalItemsAnalysed,
           value: stats.totalItems.toString(),
           subtitle: stats.comparison != '0'
-              ? '${stats.comparison}% volume change'
-              : 'Stable volume',
+              ? '${stats.comparison}% ${l10n.volumeChange}'
+              : l10n.stableVolume,
           icon: Icons.inventory_2_outlined,
-          color: Colors.greenAccent,
+          color: colors.success ?? Colors.greenAccent,
           isPositive: !stats.comparison.startsWith('-'),
         ),
         const SizedBox(height: 16),
         StatCard(
           title: l10n.errorUnknownItems,
           value: stats.errorItems.toString(),
-          subtitle: 'Requires attention',
+          subtitle: l10n.requiresAttention,
           icon: Icons.error_outline,
-          color: Colors.redAccent,
+          color: Theme.of(context).colorScheme.error,
           isPositive: false,
         ),
       ],
@@ -578,10 +605,13 @@ class StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<CustomColors>()!;
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surfaceContainer,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -608,18 +638,19 @@ class StatCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Colors.grey,
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 24,
                     fontWeight: FontWeight.w800,
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -628,8 +659,8 @@ class StatCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 11,
                     color: isPositive
-                        ? Colors.green.shade600
-                        : Colors.red.shade600,
+                        ? (colors.success ?? Colors.green)
+                        : theme.colorScheme.error,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class DetectionLineChart extends StatelessWidget {
   final List<Map<String, dynamic>> trendData;
@@ -8,6 +9,9 @@ class DetectionLineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+
     // Build spots from backend accuracy trend data
     final spots = <FlSpot>[];
     for (int i = 0; i < trendData.length; i++) {
@@ -28,23 +32,30 @@ class DetectionLineChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardTheme.color ?? theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.1)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Detection Accuracy Trend',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            l10n.detectionAccuracyTrend, // Localized
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: theme.colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 16),
           if (spots.isEmpty)
-            const SizedBox(
+            SizedBox(
               height: 230,
               child: Center(
-                child: Text('No trend data yet',
-                    style: TextStyle(color: Colors.grey)),
+                child: Text(
+                  l10n.noTrendData, // Localized
+                  style: TextStyle(color: theme.colorScheme.secondary),
+                ),
               ),
             )
           else
@@ -62,8 +73,9 @@ class DetectionLineChart extends StatelessWidget {
                     horizontalInterval: yInterval,
                     getDrawingHorizontalLine: (value) {
                       return FlLine(
-                          color: Theme.of(context).dividerColor,
-                          strokeWidth: 1);
+                        color: theme.dividerColor.withValues(alpha: 0.2),
+                        strokeWidth: 1,
+                      );
                     },
                   ),
                   titlesData: FlTitlesData(
@@ -80,7 +92,10 @@ class DetectionLineChart extends StatelessWidget {
                         getTitlesWidget: (value, meta) {
                           return Text(
                             value.toInt().toString(),
-                            style: const TextStyle(fontSize: 10),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: theme.colorScheme.secondary,
+                            ),
                           );
                         },
                       ),
@@ -101,9 +116,15 @@ class DetectionLineChart extends StatelessWidget {
                           final label = parts.length >= 3
                               ? '${parts[1]}/${parts[2]}'
                               : dateStr.toString();
-                          return Text(
-                            label,
-                            style: const TextStyle(fontSize: 9),
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 8.0),
+                            child: Text(
+                              label,
+                              style: TextStyle(
+                                fontSize: 9,
+                                color: theme.colorScheme.secondary,
+                              ),
+                            ),
                           );
                         },
                       ),
@@ -113,7 +134,7 @@ class DetectionLineChart extends StatelessWidget {
                   lineBarsData: [
                     LineChartBarData(
                       isCurved: true,
-                      color: Colors.black,
+                      color: theme.colorScheme.primary,
                       barWidth: 3,
                       dotData: FlDotData(
                         show: true,
@@ -123,13 +144,17 @@ class DetectionLineChart extends StatelessWidget {
                         getDotPainter: (spot, percent, barData, index) {
                           return FlDotCirclePainter(
                             radius: 6,
-                            color: Colors.black,
-                            strokeWidth: 6,
-                            strokeColor: Colors.grey.shade300,
+                            color: theme.colorScheme.primary,
+                            strokeWidth: 4,
+                            strokeColor: theme.colorScheme.surface,
                           );
                         },
                       ),
                       spots: spots,
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                      ),
                     ),
                   ],
                 ),

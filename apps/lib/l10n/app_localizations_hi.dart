@@ -263,4 +263,55 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get offline => 'ऑफ़लाइन';
+
+  @override
+  String get detectionAccuracyTrend => 'Detection Accuracy Trend';
+
+  @override
+  String get noTrendData => 'No trend data yet';
+
+  @override
+  String get topDetectedCategories => 'Top Detected Categories';
+
+  @override
+  String get noDetectionData => 'No detection data yet';
+
+  @override
+  String get profileUpdated => 'Profile updated successfully';
+
+  @override
+  String get noChangesToSave => 'No changes to save';
+
+  @override
+  String get saveChanges => 'Save Changes';
+
+  @override
+  String get enterName => 'Enter your name';
+
+  @override
+  String get enterEmail => 'Enter your email';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get pickImage => 'Pick Image';
+
+  @override
+  String get consistentWithLastPeriod => 'Consistent with last period';
+
+  @override
+  String get vsLastPeriod => 'vs last period';
+
+  @override
+  String get volumeChange => 'volume change';
+
+  @override
+  String get stableVolume => 'Stable volume';
+
+  @override
+  String get requiresAttention => 'Requires attention';
 }

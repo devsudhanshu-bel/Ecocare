@@ -35,17 +35,19 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.light,
       primaryColor: AppColors.primary,
+      scaffoldBackgroundColor: AppColors.lightBg,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
+        brightness: Brightness.light,
         primary: AppColors.primary,
         secondary: AppColors.accent,
-        surface: AppColors.lightBg,
+        surface: Colors.white,
         error: AppColors.error,
         onPrimary: Colors.white,
         onSecondary: Colors.black,
         onSurface: Colors.black87,
+        outline: AppColors.gray300,
       ),
-      scaffoldBackgroundColor: AppColors.lightBg,
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -94,6 +96,16 @@ class AppTheme {
           side: const BorderSide(color: AppColors.gray200, width: 1),
         ),
       ),
+      extensions: const <ThemeExtension<dynamic>>[
+        CustomColors(
+          success: AppColors.success,
+          warning: AppColors.warning,
+          info: AppColors.info,
+          surfaceContainer: Colors.white,
+          googleButton: Color(0xFFF5F5F5),
+          googleButtonText: Colors.black,
+        ),
+      ],
     );
   }
 
@@ -102,6 +114,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       primaryColor: AppColors.primary,
+      scaffoldBackgroundColor: AppColors.darkBg,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.dark,
@@ -112,8 +125,8 @@ class AppTheme {
         onPrimary: Colors.white,
         onSecondary: Colors.black,
         onSurface: Colors.white,
+        outline: AppColors.gray600,
       ),
-      scaffoldBackgroundColor: AppColors.darkBg,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surfaceDark,
         elevation: 0,
@@ -161,6 +174,69 @@ class AppTheme {
           borderRadius: BorderRadius.circular(16),
         ),
       ),
+      extensions: const <ThemeExtension<dynamic>>[
+        CustomColors(
+          success: AppColors.success,
+          warning: AppColors.warning,
+          info: AppColors.info,
+          surfaceContainer: AppColors.surfaceDark,
+          googleButton: AppColors.surfaceDark,
+          googleButtonText: Colors.white,
+        ),
+      ],
+    );
+  }
+}
+
+@immutable
+class CustomColors extends ThemeExtension<CustomColors> {
+  const CustomColors({
+    required this.success,
+    required this.warning,
+    required this.info,
+    required this.surfaceContainer,
+    required this.googleButton,
+    required this.googleButtonText,
+  });
+
+  final Color? success;
+  final Color? warning;
+  final Color? info;
+  final Color? surfaceContainer;
+  final Color? googleButton;
+  final Color? googleButtonText;
+
+  @override
+  CustomColors copyWith({
+    Color? success,
+    Color? warning,
+    Color? info,
+    Color? surfaceContainer,
+    Color? googleButton,
+    Color? googleButtonText,
+  }) {
+    return CustomColors(
+      success: success ?? this.success,
+      warning: warning ?? this.warning,
+      info: info ?? this.info,
+      surfaceContainer: surfaceContainer ?? this.surfaceContainer,
+      googleButton: googleButton ?? this.googleButton,
+      googleButtonText: googleButtonText ?? this.googleButtonText,
+    );
+  }
+
+  @override
+  CustomColors lerp(ThemeExtension<CustomColors>? other, double t) {
+    if (other is! CustomColors) {
+      return this;
+    }
+    return CustomColors(
+      success: Color.lerp(success, other.success, t),
+      warning: Color.lerp(warning, other.warning, t),
+      info: Color.lerp(info, other.info, t),
+      surfaceContainer: Color.lerp(surfaceContainer, other.surfaceContainer, t),
+      googleButton: Color.lerp(googleButton, other.googleButton, t),
+      googleButtonText: Color.lerp(googleButtonText, other.googleButtonText, t),
     );
   }
 }
