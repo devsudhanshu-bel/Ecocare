@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../../l10n/app_localizations.dart';
 
 class RecentItemsCard extends StatelessWidget {
   final List<Map<String, dynamic>> items;
@@ -8,28 +9,29 @@ class RecentItemsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
           color: Colors.white, borderRadius: BorderRadius.circular(12)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        const Text('Recent Items Detected',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        Text(l10n.recentItemsDetected,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        const Row(children: [
+        Row(children: [
           Expanded(
-              child: Text('Source',
-                  style: TextStyle(fontSize: 12, color: Colors.grey))),
-          Text('Time Stamps',
-              style: TextStyle(fontSize: 12, color: Colors.grey))
+              child: Text(l10n.source,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey))),
+          Text(l10n.timestamps,
+              style: const TextStyle(fontSize: 12, color: Colors.grey))
         ]),
         const Divider(),
         if (items.isEmpty)
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
             child: Center(
-              child: Text('No recent detections',
-                  style: TextStyle(color: Colors.grey)),
+              child: Text(l10n.noRecentDetections,
+                  style: const TextStyle(color: Colors.grey)),
             ),
           )
         else

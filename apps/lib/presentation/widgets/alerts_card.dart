@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/app_localizations.dart';
 
 class AlertsCard extends StatelessWidget {
   final Map<String, int> alerts;
@@ -7,6 +8,7 @@ class AlertsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final unknown = alerts['unknown'] ?? 0;
     final lowConfidence = alerts['lowConfidence'] ?? 0;
     final repeatedScan = alerts['repeatedScan'] ?? 0;
@@ -21,23 +23,22 @@ class AlertsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Alerts & Notifications',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            l10n.alertsAndNotifications,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 12),
           if (total == 0)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Center(
-                child: Text('No alerts',
-                    style: TextStyle(color: Colors.grey)),
+                child: Text('No alerts', style: TextStyle(color: Colors.grey)),
               ),
             )
           else ...[
             if (unknown > 0)
-              _AlertItem(Icons.close, Colors.red,
-                  'Unknown Items Detected: $unknown'),
+              _AlertItem(
+                  Icons.close, Colors.red, 'Unknown Items Detected: $unknown'),
             if (lowConfidence > 0)
               _AlertItem(Icons.info, Colors.orange,
                   'Low Confidence Detections: $lowConfidence'),
