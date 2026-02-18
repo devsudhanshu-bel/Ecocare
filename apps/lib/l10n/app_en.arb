@@ -107,5 +107,22 @@
   "getStarted": "Get Started",
   "next": "Next",
   "noInternet": "No Internet Connection",
-  "offline": "Offline"
+  "offline": "Offline",
+  "detectionAccuracyTrend": "Detection Accuracy Trend",
+  "noTrendData": "No trend data yet",
+  "topDetectedCategories": "Top Detected Categories",
+  "noDetectionData": "No detection data yet",
+  "profileUpdated": "Profile updated successfully",
+  "noChangesToSave": "No changes to save",
+  "saveChanges": "Save Changes",
+  "enterName": "Enter your name",
+  "enterEmail": "Enter your email",
+  "camera": "Camera",
+  "gallery": "Gallery",
+  "pickImage": "Pick Image",
+  "consistentWithLastPeriod": "Consistent with last period",
+  "vsLastPeriod": "vs last period",
+  "volumeChange": "volume change",
+  "stableVolume": "Stable volume",
+  "requiresAttention": "Requires attention"
 }

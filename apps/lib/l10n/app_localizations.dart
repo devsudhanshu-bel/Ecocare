@@ -577,6 +577,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Offline'**
   String get offline;
+
+  /// No description provided for @detectionAccuracyTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection Accuracy Trend'**
+  String get detectionAccuracyTrend;
+
+  /// No description provided for @noTrendData.
+  ///
+  /// In en, this message translates to:
+  /// **'No trend data yet'**
+  String get noTrendData;
+
+  /// No description provided for @topDetectedCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Detected Categories'**
+  String get topDetectedCategories;
+
+  /// No description provided for @noDetectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'No detection data yet'**
+  String get noDetectionData;
+
+  /// No description provided for @profileUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated successfully'**
+  String get profileUpdated;
+
+  /// No description provided for @noChangesToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'No changes to save'**
+  String get noChangesToSave;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get saveChanges;
+
+  /// No description provided for @enterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name'**
+  String get enterName;
+
+  /// No description provided for @enterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get enterEmail;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @pickImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Image'**
+  String get pickImage;
+
+  /// No description provided for @consistentWithLastPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Consistent with last period'**
+  String get consistentWithLastPeriod;
+
+  /// No description provided for @vsLastPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'vs last period'**
+  String get vsLastPeriod;
+
+  /// No description provided for @volumeChange.
+  ///
+  /// In en, this message translates to:
+  /// **'volume change'**
+  String get volumeChange;
+
+  /// No description provided for @stableVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable volume'**
+  String get stableVolume;
+
+  /// No description provided for @requiresAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Requires attention'**
+  String get requiresAttention;
 }
 
 class _AppLocalizationsDelegate

@@ -5,7 +5,6 @@ import '../blocs/history/history_bloc.dart';
 import '../blocs/history/history_event.dart';
 import '../blocs/history/history_state.dart';
 import '../widgets/history/history_card.dart';
-import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -16,18 +15,23 @@ class HistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
     return BlocProvider(
       create: (_) => getIt<HistoryBloc>()..add(const HistoryStarted()),
       child: Scaffold(
+        backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
           title: Text(l10n.detectionHistory),
+          backgroundColor: theme.appBarTheme.backgroundColor,
+          elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
+            icon: Icon(Icons.arrow_back, color: theme.iconTheme.color),
             onPressed: onBack,
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.refresh),
+              icon: Icon(Icons.refresh, color: theme.iconTheme.color),
               onPressed: () {
                 // Refresh will be handled by HistoryRefreshed
               },
@@ -91,23 +95,29 @@ class _HistoryContentState extends State<_HistoryContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
     return Column(
       children: [
         // FILTER & SEARCH
         Container(
-          color: Theme.of(context).cardColor,
+          color: theme.cardColor,
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
               // Search
               TextField(
                 controller: _searchController,
+                style: TextStyle(color: theme.colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: l10n.searchHint,
-                  prefixIcon: const Icon(Icons.search),
+                  hintStyle: TextStyle(color: theme.hintColor),
+                  prefixIcon: Icon(Icons.search, color: theme.iconTheme.color),
+                  filled: true,
+                  fillColor: theme.colorScheme.surface,
                   suffixIcon: _searchController.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear),
+                          icon: Icon(Icons.clear, color: theme.iconTheme.color),
                           onPressed: () {
                             _searchController.clear();
                             _applyFilters();
@@ -135,7 +145,11 @@ class _HistoryContentState extends State<_HistoryContent> {
                     const SizedBox(width: 8),
                     _buildFilterChip(l10n.tablet, 'Tablet'),
                     const SizedBox(width: 16),
-                    const VerticalDivider(width: 1, indent: 10, endIndent: 10),
+                    VerticalDivider(
+                        width: 1,
+                        indent: 10,
+                        endIndent: 10,
+                        color: theme.dividerColor),
                     const SizedBox(width: 16),
                     _buildConfidenceChip(null, l10n.anyConfidence),
                     const SizedBox(width: 8),
@@ -154,7 +168,9 @@ class _HistoryContentState extends State<_HistoryContent> {
           child: BlocBuilder<HistoryBloc, HistoryState>(
             builder: (context, state) {
               if (state is HistoryLoading) {
-                return const Center(child: CircularProgressIndicator());
+                return Center(
+                    child: CircularProgressIndicator(
+                        color: theme.colorScheme.onSurface));
               }
 
               if (state is HistoryError) {
@@ -163,7 +179,7 @@ class _HistoryContentState extends State<_HistoryContent> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(state.message,
-                          style: const TextStyle(color: Colors.red)),
+                          style: TextStyle(color: theme.colorScheme.error)),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: () => _applyFilters(),
@@ -180,13 +196,13 @@ class _HistoryContentState extends State<_HistoryContent> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.history,
-                            size: 64, color: AppColors.gray300),
+                        Icon(Icons.history,
+                            size: 64, color: theme.colorScheme.outline),
                         const SizedBox(height: 16),
                         Text(
                           l10n.noHistoryFound,
-                          style: const TextStyle(
-                              color: AppColors.gray600, fontSize: 16),
+                          style: TextStyle(
+                              color: theme.colorScheme.secondary, fontSize: 16),
                         ),
                         if (_searchController.text.isNotEmpty ||
                             _selectedFilter != 'All' ||
@@ -240,13 +256,23 @@ class _HistoryContentState extends State<_HistoryContent> {
 
   Widget _buildFilterChip(String label, String value) {
     final isSelected = _selectedFilter == value;
+    final theme = Theme.of(context);
+
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
+      selectedColor: theme.colorScheme.primary,
+      backgroundColor: theme.colorScheme.surface,
+      labelStyle: TextStyle(
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
+      ),
       onSelected: (bool selected) {
         if (selected) {
           setState(() {
-            _selectedFilter = label;
+            _selectedFilter =
+                value; // Bug fix: previously was setting label instead of value
           });
           _applyFilters();
         }
@@ -256,9 +282,18 @@ class _HistoryContentState extends State<_HistoryContent> {
 
   Widget _buildConfidenceChip(int? value, String label) {
     final isSelected = _minConfidence == value;
+    final theme = Theme.of(context);
+
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
+      selectedColor: theme.colorScheme.primary,
+      backgroundColor: theme.colorScheme.surface,
+      labelStyle: TextStyle(
+        color: isSelected
+            ? theme.colorScheme.onPrimary
+            : theme.colorScheme.onSurface,
+      ),
       onSelected: (bool selected) {
         if (selected) {
           setState(() {
@@ -267,7 +302,13 @@ class _HistoryContentState extends State<_HistoryContent> {
           _applyFilters();
         }
       },
-      avatar: value != null ? const Icon(Icons.verified, size: 14) : null,
+      avatar: value != null
+          ? Icon(Icons.verified,
+              size: 14,
+              color: isSelected
+                  ? theme.colorScheme.onPrimary
+                  : theme.iconTheme.color)
+          : null,
     );
   }
 }

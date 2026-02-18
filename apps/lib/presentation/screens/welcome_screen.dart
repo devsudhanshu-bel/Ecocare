@@ -81,30 +81,32 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
                             style: const TextStyle(color: Colors.grey)),
                       ),
                     const Spacer(),
-                    ElevatedButton(
-                      onPressed: () {
-                        if (_currentPage < pages.length - 1) {
-                          _pageController.nextPage(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                          );
-                        } else {
-                          ref
-                              .read(onboardingProvider.notifier)
-                              .completeOnboarding();
-                          context.go('/signup');
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: pages[_currentPage].color,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 32, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30)),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          if (_currentPage < pages.length - 1) {
+                            _pageController.nextPage(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOut,
+                            );
+                          } else {
+                            ref
+                                .read(onboardingProvider.notifier)
+                                .completeOnboarding();
+                            context.go('/signup');
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: pages[_currentPage].color,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 32, vertical: 12),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30)),
+                        ),
+                        child: Text(_currentPage == pages.length - 1
+                            ? l10n.getStarted.toUpperCase()
+                            : l10n.next.toUpperCase()),
                       ),
-                      child: Text(_currentPage == pages.length - 1
-                          ? l10n.getStarted.toUpperCase()
-                          : l10n.next.toUpperCase()),
                     ),
                   ],
                 ),
