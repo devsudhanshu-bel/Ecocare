@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'dashboard_glass_card.dart';
 
 class DetectionLineChart extends StatelessWidget {
   final List<Map<String, dynamic>> trendData;
@@ -29,13 +30,9 @@ class DetectionLineChart extends StatelessWidget {
     final yInterval =
         maxY > 0 ? (maxY / 5).ceilToDouble().clamp(1.0, double.infinity) : 1.0;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.cardTheme.color ?? theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: theme.dividerColor.withValues(alpha: 0.1)),
-      ),
+    return DashboardGlassCard(
+      opacity: theme.brightness == Brightness.dark ? 0.08 : 0.04,
+      borderRadius: 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

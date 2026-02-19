@@ -1,11 +1,11 @@
 const express = require("express");
+require("dotenv").config();
 const http = require("http");
 const { Server } = require("socket.io");
 const cors = require("cors");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
-const connectDB = require("./config/db");
-require("dotenv").config();
+const { connectDB } = require("./config/db");
 
 // connectDB() moved to bottom for awaiting
 

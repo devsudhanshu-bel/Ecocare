@@ -7,7 +7,7 @@ part of 'connectivity_provider.dart';
 // **************************************************************************
 
 String _$connectivityStatusHash() =>
-    r'62ef46d2df0d0cbdcd8c70fee88acaa0aefe18a5';
+    r'e50aaf444ac405c4bf0a0facfdfb68150eafb50f';
 
 /// See also [connectivityStatus].
 @ProviderFor(connectivityStatus)

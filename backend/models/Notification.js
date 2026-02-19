@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const { getAuthConnection } = require("../config/db");
 
 const notificationSchema = new mongoose.Schema(
   {
@@ -35,4 +36,4 @@ const notificationSchema = new mongoose.Schema(
   },
 );
 
-module.exports = mongoose.model("Notification", notificationSchema);
+module.exports = getAuthConnection().model("Notification", notificationSchema);

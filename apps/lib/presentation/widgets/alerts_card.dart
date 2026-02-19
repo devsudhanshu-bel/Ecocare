@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
+import 'dashboard_glass_card.dart';
 
 class AlertsCard extends StatelessWidget {
   final Map<String, int> alerts;
@@ -9,17 +10,15 @@ class AlertsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
     final unknown = alerts['unknown'] ?? 0;
     final lowConfidence = alerts['lowConfidence'] ?? 0;
     final repeatedScan = alerts['repeatedScan'] ?? 0;
     final total = unknown + lowConfidence + repeatedScan;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return DashboardGlassCard(
+      opacity: theme.brightness == Brightness.dark ? 0.08 : 0.04,
+      borderRadius: 24,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

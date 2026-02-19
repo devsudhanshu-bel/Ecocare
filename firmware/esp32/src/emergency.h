@@ -2,5 +2,6 @@
 #define EMERGENCY_H
 
 void emergencyInit();
+void emergencyHandle();
 
 #endif

@@ -21,7 +21,8 @@ class HistoryCard extends StatelessWidget {
           children: [
             // IMAGE
             Center(
-              child: product.image.isNotEmpty && product.image.startsWith('http')
+              child: product.image.isNotEmpty &&
+                      product.image.startsWith('http')
                   ? Image.network(
                       product.image,
                       height: 130,
@@ -30,7 +31,8 @@ class HistoryCard extends StatelessWidget {
                         return Container(
                           height: 130,
                           color: Colors.grey[200],
-                          child: const Icon(Icons.image_not_supported, size: 40),
+                          child:
+                              const Icon(Icons.image_not_supported, size: 40),
                         );
                       },
                       loadingBuilder: (context, child, loadingProgress) {
@@ -51,7 +53,8 @@ class HistoryCard extends StatelessWidget {
                   : Container(
                       height: 130,
                       color: Colors.grey[200],
-                      child: const Icon(Icons.devices, size: 40, color: Colors.grey),
+                      child: const Icon(Icons.devices,
+                          size: 40, color: Colors.grey),
                     ),
             ),
 
@@ -152,7 +155,7 @@ class HistoryCard extends StatelessWidget {
   }
 
   // SECTION BUILDER
-  Widget _section(String title, List<String> items) {
+  Widget _section(String title, Map<String, String> items) {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return Padding(
@@ -171,7 +174,9 @@ class HistoryCard extends StatelessWidget {
           Wrap(
             spacing: 6,
             runSpacing: 6,
-            children: items.map((e) => _chip(e)).toList(),
+            children: items.entries
+                .map((e) => _chip('${e.key}: ${e.value}'))
+                .toList(),
           ),
         ],
       ),

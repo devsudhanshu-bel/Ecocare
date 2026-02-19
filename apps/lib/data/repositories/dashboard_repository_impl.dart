@@ -12,13 +12,27 @@ class DashboardRepositoryImpl implements DashboardRepository {
   DashboardRepositoryImpl(this._apiClient);
 
   @override
-  Future<DashboardStats> getStats({String range = 'today'}) async {
+  Future<DashboardStats> getStats(
+      {String range = 'today', String? search}) async {
     try {
       final response = await _apiClient.client.get(
         ApiConstants.dashboardStatsEndpoint,
-        queryParameters: {'range': range.toLowerCase()},
+        queryParameters: {
+          'range': range.toLowerCase(),
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
       );
-      return DashboardStats.fromJson(response.data);
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        throw Exception(
+            'Invalid stats data format. Expected Map, got ${data.runtimeType}. Data: $data');
+      }
+      // Check if it's an error response
+      if (data.containsKey('message') && !data.containsKey('totalItems')) {
+        throw Exception(data['message']);
+      }
+
+      return DashboardStats.fromJson(data);
     } catch (e) {
       if (e is DioException) {
         throw Exception(e.response?.data['message'] ??
@@ -48,8 +62,33 @@ class DashboardRepositoryImpl implements DashboardRepository {
         },
       );
 
-      return PaginatedResponse<Product>.fromJson(
-          response.data, Product.fromJson);
+      final data = response.data;
+      if (data is! Map<String, dynamic>) {
+        // Fallback for empty list if backend sends [] instead of { data: [] }
+        if (data is List && data.isEmpty) {
+          return PaginatedResponse(
+              data: [],
+              pagination: PaginationMetadata(
+                  totalCount: 0, currentPage: 1, totalPages: 1));
+        }
+        throw Exception(
+            'Invalid history data format. Expected Map, got ${data.runtimeType}. Data: $data');
+      }
+
+      // Check if it's an error response or missing data
+      if (data.containsKey('message') && !data.containsKey('data')) {
+        throw Exception(data['message']);
+      }
+
+      if (!data.containsKey('data')) {
+        // Fallback if data key is missing but it's a map (weird case)
+        return PaginatedResponse(
+            data: [],
+            pagination: PaginationMetadata(
+                totalCount: 0, currentPage: 1, totalPages: 1));
+      }
+
+      return PaginatedResponse<Product>.fromJson(data, Product.fromJson);
     } catch (e) {
       if (e is DioException) {
         throw Exception(e.response?.data['message'] ??
@@ -60,11 +99,15 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getRecent({String range = 'today'}) async {
+  Future<List<Map<String, dynamic>>> getRecent(
+      {String range = 'today', String? search}) async {
     try {
       final response = await _apiClient.client.get(
         ApiConstants.recentEndpoint,
-        queryParameters: {'range': range.toLowerCase()},
+        queryParameters: {
+          'range': range.toLowerCase(),
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
       );
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
@@ -81,11 +124,14 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   @override
   Future<List<Map<String, dynamic>>> getMaterials(
-      {String range = 'today'}) async {
+      {String range = 'today', String? search}) async {
     try {
       final response = await _apiClient.client.get(
         ApiConstants.materialsEndpoint,
-        queryParameters: {'range': range.toLowerCase()},
+        queryParameters: {
+          'range': range.toLowerCase(),
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
       );
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
@@ -101,11 +147,15 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<Map<String, int>> getAlerts({String range = 'today'}) async {
+  Future<Map<String, int>> getAlerts(
+      {String range = 'today', String? search}) async {
     try {
       final response = await _apiClient.client.get(
         ApiConstants.alertsEndpoint,
-        queryParameters: {'range': range.toLowerCase()},
+        queryParameters: {
+          'range': range.toLowerCase(),
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
       );
       if (response.data is Map) {
         return Map<String, int>.from(response.data
@@ -122,10 +172,14 @@ class DashboardRepositoryImpl implements DashboardRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> getAccuracy() async {
+  Future<List<Map<String, dynamic>>> getAccuracy({String? search}) async {
     try {
-      final response =
-          await _apiClient.client.get(ApiConstants.accuracyEndpoint);
+      final response = await _apiClient.client.get(
+        ApiConstants.accuracyEndpoint,
+        queryParameters: {
+          if (search != null && search.isNotEmpty) 'search': search,
+        },
+      );
       if (response.data is List) {
         return List<Map<String, dynamic>>.from(response.data);
       }

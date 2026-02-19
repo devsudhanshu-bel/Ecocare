@@ -21,7 +21,10 @@ class DashboardStats extends Equatable {
       detectionRate: json['detectionRate'] ?? '0%',
       errorItems: json['errorItems'] ?? 0,
       comparison: json['comparison'] ?? '0',
-      materialYield: MaterialYield.fromJson(json['materialYield'] ?? {}),
+      materialYield: MaterialYield.fromJson(
+          json['materialYield'] is Map<String, dynamic>
+              ? json['materialYield']
+              : {}),
     );
   }
 
@@ -59,7 +62,11 @@ class MaterialYield extends Equatable {
     required this.structure,
   });
 
-  factory MaterialYield.fromJson(Map<String, dynamic> json) {
+  factory MaterialYield.fromJson(dynamic json) {
+    if (json is! Map) {
+      return const MaterialYield(
+          metals: 0, semiconductors: 0, battery: 0, structure: 0);
+    }
     return MaterialYield(
       metals: json['metals'] ?? 0,
       semiconductors: json['semiconductors'] ?? 0,

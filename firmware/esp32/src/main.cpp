@@ -19,6 +19,9 @@ void setup() {
 }
 
 void loop() {
+    // Handle deferred ISR work as early as possible
+    emergencyHandle();
+
     conveyorEngine();
     laserDetection();
     productProcessingManager();

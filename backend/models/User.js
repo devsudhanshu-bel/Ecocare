@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { getAuthConnection } = require("../config/db");
 
 const userSchema = mongoose.Schema(
   {
@@ -52,5 +53,5 @@ userSchema.pre("save", async function (next) {
   this.password = await bcrypt.hash(this.password, salt);
 });
 
-const User = mongoose.model("User", userSchema);
+const User = getAuthConnection().model("User", userSchema);
 module.exports = User;

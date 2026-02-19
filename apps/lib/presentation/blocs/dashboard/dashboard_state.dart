@@ -14,6 +14,8 @@ class DashboardLoaded extends DashboardState {
   final List<Map<String, dynamic>> materials;
   final Map<String, int> alerts;
   final List<Map<String, dynamic>> accuracyTrend;
+  final String selectedRange;
+  final String searchQuery;
 
   DashboardLoaded({
     required this.stats,
@@ -22,6 +24,8 @@ class DashboardLoaded extends DashboardState {
     this.materials = const [],
     this.alerts = const {},
     this.accuracyTrend = const [],
+    this.selectedRange = 'today',
+    this.searchQuery = '',
   });
 }
 

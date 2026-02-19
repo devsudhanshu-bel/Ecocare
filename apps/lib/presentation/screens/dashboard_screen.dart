@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,8 @@ import '../widgets/recent_items_card.dart';
 import '../widgets/top_detected_materials_chart.dart';
 import '../providers/notification_provider.dart';
 import '../providers/onboarding_provider.dart';
+import '../widgets/stat_card.dart';
+import '../widgets/dashboard_glass_card.dart';
 import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
@@ -142,12 +145,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final dashboardState = ref.watch(dashboardProvider);
-    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: _buildAppBar(context),
       body: dashboardState.when(
         data: (state) {
           if (state is DashboardLoading) {
@@ -172,15 +174,26 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             );
           }
           if (state is DashboardLoaded) {
-            return _DashboardContent(
-              stats: state.stats,
-              recentItems: state.recentItems,
-              materials: state.materials,
-              alerts: state.alerts,
-              accuracyTrend: state.accuracyTrend,
-              onRefresh: () => ref.read(dashboardProvider.notifier).refresh(),
-              historyKey: _historyKey,
-              statsKey: _statsKey,
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                _buildSliverAppBar(context, state),
+                SliverToBoxAdapter(
+                  child: _DashboardContent(
+                    stats: state.stats,
+                    recentItems: state.recentItems,
+                    materials: state.materials,
+                    alerts: state.alerts,
+                    accuracyTrend: state.accuracyTrend,
+                    selectedRange: state.selectedRange,
+                    searchQuery: state.searchQuery,
+                    onRefresh: () =>
+                        ref.read(dashboardProvider.notifier).refresh(),
+                    historyKey: _historyKey,
+                    statsKey: _statsKey,
+                  ),
+                ),
+              ],
             );
           }
           return const SizedBox.shrink();
@@ -193,132 +206,85 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
   }
 
-  AppBar _buildAppBar(BuildContext context) {
+  Widget _buildSliverAppBar(BuildContext context, DashboardLoaded state) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final colors = theme.extension<CustomColors>()!;
 
-    return AppBar(
-      backgroundColor: theme.appBarTheme.backgroundColor,
+    return SliverAppBar(
+      expandedHeight: 120,
+      pinned: true,
+      stretch: true,
+      backgroundColor: theme.scaffoldBackgroundColor,
       elevation: 0,
-      leading: Padding(
-        padding: const EdgeInsets.only(left: 12),
-        child: Image.asset('assets/Logo.png', width: 42, height: 48),
-      ),
-      title: Text(
-        l10n.appTitle,
-        style: TextStyle(
-          color: theme.appBarTheme.titleTextStyle?.color,
-          fontWeight: FontWeight.w800,
-          fontSize: 20,
+      flexibleSpace: FlexibleSpaceBar(
+        stretchModes: const [
+          StretchMode.blurBackground,
+          StretchMode.zoomBackground
+        ],
+        centerTitle: false,
+        titlePadding: const EdgeInsets.only(left: 20, bottom: 16),
+        title: Text(
+          l10n.appTitle,
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            letterSpacing: -0.5,
+          ),
         ),
       ),
       actions: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-          child: InkWell(
-            onTap: () async {
-              try {
-                final secureStorage = ref.read(secureStorageProvider);
-                final token = await secureStorage.read('token');
-                if (token == null) return;
-
-                final url = Uri.parse(
-                    '${ApiConstants.baseUrl}${ApiConstants.reportCSVEndpoint}?token=$token');
-
-                if (!context.mounted) return;
-                if (await canLaunchUrl(url)) {
-                  await launchUrl(url, mode: LaunchMode.externalApplication);
-                } else {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Could not launch report URL')),
-                    );
-                  }
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Error: $e')),
-                  );
-                }
-              }
-            },
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                l10n.share,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-            ),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: IconButton(
+            onPressed: () => _showTutorial(),
+            icon: Icon(Icons.help_outline,
+                color: theme.colorScheme.onSurfaceVariant),
           ),
         ),
-        Consumer(
-          builder: (context, ref, child) {
-            final unreadCount = ref.watch(unreadNotificationCountProvider);
-            return IconButton(
+        _buildActionButtons(context),
+        const SizedBox(width: 8),
+      ],
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    final theme = Theme.of(context);
+    final unreadCount = ref.watch(unreadNotificationCountProvider);
+
+    return Row(
+      children: [
+        Stack(
+          children: [
+            IconButton(
               key: _notificationKey,
-              icon: Stack(
-                children: [
-                  Icon(Icons.notifications_none_outlined,
-                      color: theme.iconTheme.color),
-                  if (unreadCount > 0)
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: Container(
-                        padding: const EdgeInsets.all(2),
-                        decoration: BoxDecoration(
-                          color: colors.success ??
-                              Colors
-                                  .red, // Using success but red is standard for badge
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        constraints: const BoxConstraints(
-                          minWidth: 14,
-                          minHeight: 14,
-                        ),
-                        child: Text(
-                          unreadCount > 9 ? '9+' : unreadCount.toString(),
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+              icon: Icon(Icons.notifications_none_rounded,
+                  color: theme.colorScheme.onSurface),
               onPressed: () => context.push('/notifications'),
-            );
-          },
+            ),
+            if (unreadCount > 0)
+              Positioned(
+                right: 8,
+                top: 8,
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: const BoxDecoration(
+                      color: Colors.red, shape: BoxShape.circle),
+                  constraints: const BoxConstraints(minWidth: 8, minHeight: 8),
+                ),
+              ),
+          ],
         ),
         const SizedBox(width: 4),
         PopupMenuButton<String>(
-          offset: const Offset(0, 50),
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
           icon: CircleAvatar(
-            radius: 18,
+            radius: 16,
             backgroundColor: theme.colorScheme.surfaceContainerHighest,
             child: Icon(Icons.person_outline,
                 color: theme.colorScheme.onSurfaceVariant, size: 20),
           ),
-          color: theme.popupMenuTheme.color ?? theme.colorScheme.surface,
           onSelected: (value) {
             if (value == 'logout') {
               ref.read(authProvider.notifier).logout();
@@ -329,30 +295,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           itemBuilder: (context) => [
             PopupMenuItem(
               value: 'settings',
-              child: Row(
-                children: [
-                  Icon(Icons.settings_outlined,
-                      size: 20, color: theme.colorScheme.onSurface),
-                  const SizedBox(width: 12),
-                  Text(l10n.settings,
-                      style: TextStyle(color: theme.colorScheme.onSurface)),
-                ],
-              ),
+              child: Row(children: [
+                const Icon(Icons.settings_outlined, size: 20),
+                const SizedBox(width: 12),
+                Text(AppLocalizations.of(context)!.settings)
+              ]),
             ),
             PopupMenuItem(
               value: 'logout',
-              child: Row(
-                children: [
-                  Icon(Icons.logout, size: 20, color: theme.colorScheme.error),
-                  const SizedBox(width: 12),
-                  Text(l10n.logout,
-                      style: TextStyle(color: theme.colorScheme.error)),
-                ],
-              ),
+              child: Row(children: [
+                const Icon(Icons.logout, size: 20, color: Colors.red),
+                const SizedBox(width: 12),
+                Text(AppLocalizations.of(context)!.logout,
+                    style: const TextStyle(color: Colors.red))
+              ]),
             ),
           ],
         ),
-        const SizedBox(width: 12),
       ],
     );
   }
@@ -364,6 +323,8 @@ class _DashboardContent extends ConsumerStatefulWidget {
   final List<Map<String, dynamic>> materials;
   final Map<String, int> alerts;
   final List<Map<String, dynamic>> accuracyTrend;
+  final String selectedRange;
+  final String searchQuery;
   final Future<void> Function() onRefresh;
   final Key? historyKey;
   final Key? statsKey;
@@ -374,6 +335,8 @@ class _DashboardContent extends ConsumerStatefulWidget {
     required this.materials,
     required this.alerts,
     required this.accuracyTrend,
+    required this.selectedRange,
+    required this.searchQuery,
     required this.onRefresh,
     this.historyKey,
     this.statsKey,
@@ -384,7 +347,52 @@ class _DashboardContent extends ConsumerStatefulWidget {
 }
 
 class _DashboardContentState extends ConsumerState<_DashboardContent> {
-  String _selectedRange = 'Today';
+  late String _selectedRange;
+  Timer? _debounce;
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // Normalize case to match UI chips (Title Case) vs internal lowercase
+    _selectedRange = widget.selectedRange[0].toUpperCase() +
+        widget.selectedRange.substring(1).toLowerCase();
+    // Handle 'today' -> 'Today', 'week' -> 'Week', etc.
+    if (_selectedRange == 'Lifetime') {
+      _selectedRange = 'Lifetime'; // Just ensuring
+    }
+    _searchController.text = widget.searchQuery;
+  }
+
+  @override
+  void didUpdateWidget(_DashboardContent oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.selectedRange != oldWidget.selectedRange) {
+      _selectedRange = widget.selectedRange[0].toUpperCase() +
+          widget.selectedRange.substring(1).toLowerCase();
+    }
+    if (widget.searchQuery != oldWidget.searchQuery &&
+        widget.searchQuery != _searchController.text) {
+      _searchController.text = widget.searchQuery;
+      // Move cursor to end
+      _searchController.selection = TextSelection.fromPosition(
+          TextPosition(offset: _searchController.text.length));
+    }
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      ref.read(dashboardProvider.notifier).setSearch(query);
+    });
+  }
 
   void _onRangeSelected(String range) {
     setState(() => _selectedRange = range);
@@ -394,31 +402,28 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return _AnimatedPage(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: RefreshIndicator(
-          color: theme.colorScheme.primary,
-          onRefresh: widget.onRefresh,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            children: [
-              const SizedBox(height: 16),
-              _buildFiltersAndSearch(context, l10n),
-              const SizedBox(height: 24),
-              _buildStatCards(context, l10n, key: widget.statsKey),
-              const SizedBox(height: 24),
-              _buildChartSection(context, l10n),
-              const SizedBox(height: 24),
-              _buildBottomSection(context, l10n),
-              const SizedBox(height: 24),
-            ],
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _buildFiltersAndSearch(context, l10n),
           ),
-        ),
+          const SizedBox(height: 24),
+          _buildStatGrid(context, l10n, key: widget.statsKey),
+          const SizedBox(height: 32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _buildChartSection(context, l10n),
+          ),
+          const SizedBox(height: 32),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _buildBottomSection(context, l10n),
+          ),
+          const SizedBox(height: 40),
+        ],
       ),
     );
   }
@@ -463,10 +468,25 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
         ),
         const SizedBox(height: 16),
         TextField(
+          controller: _searchController,
+          onChanged: _onSearchChanged,
+          onSubmitted: (value) {
+            _debounce?.cancel();
+            ref.read(dashboardProvider.notifier).setSearch(value);
+          },
           decoration: InputDecoration(
             hintText: '${l10n.search}...',
             prefixIcon: Icon(Icons.search,
                 size: 20, color: Theme.of(context).hintColor),
+            suffixIcon: _searchController.text.isNotEmpty
+                ? IconButton(
+                    icon: const Icon(Icons.clear, size: 20),
+                    onPressed: () {
+                      _searchController.clear();
+                      _onSearchChanged('');
+                    },
+                  )
+                : null,
             filled: true,
             fillColor: Theme.of(context).colorScheme.surface,
             border: OutlineInputBorder(
@@ -521,47 +541,100 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
     );
   }
 
-  Widget _buildStatCards(BuildContext context, AppLocalizations l10n,
+  Widget _buildStatGrid(BuildContext context, AppLocalizations l10n,
       {Key? key}) {
     final stats = widget.stats;
     final colors = Theme.of(context).extension<CustomColors>()!;
 
-    return Column(
-      key: key,
-      children: [
-        StatCard(
-          title: l10n.todayDetectionRate,
-          value: stats.detectionRate,
-          subtitle: stats.comparison != '0'
-              ? '${stats.comparison}% ${l10n.vsLastPeriod}'
-              : l10n.consistentWithLastPeriod,
-          icon: Icons.analytics_outlined,
-          color:
-              colors.info ?? Colors.blueAccent, // Use custom color or fallback
-          isPositive: !stats.comparison.startsWith('-'),
-        ),
-        const SizedBox(height: 16),
-        StatCard(
-          title: l10n.totalItemsAnalysed,
-          value: stats.totalItems.toString(),
-          subtitle: stats.comparison != '0'
-              ? '${stats.comparison}% ${l10n.volumeChange}'
-              : l10n.stableVolume,
-          icon: Icons.inventory_2_outlined,
-          color: colors.success ?? Colors.greenAccent,
-          isPositive: !stats.comparison.startsWith('-'),
-        ),
-        const SizedBox(height: 16),
-        StatCard(
-          title: l10n.errorUnknownItems,
-          value: stats.errorItems.toString(),
-          subtitle: l10n.requiresAttention,
-          icon: Icons.error_outline,
-          color: Theme.of(context).colorScheme.error,
-          isPositive: false,
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: GridView.count(
+        key: key,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisCount: 2,
+        mainAxisSpacing: 16,
+        crossAxisSpacing: 16,
+        childAspectRatio: 1.1,
+        children: [
+          StatCard(
+            title: l10n.todayDetectionRate,
+            value: stats.detectionRate,
+            subtitle: stats.comparison != '0' ? '${stats.comparison}%' : '',
+            icon: Icons.auto_graph_rounded,
+            color: colors.info ?? Colors.blue,
+            isPositive: !stats.comparison.startsWith('-'),
+          ),
+          StatCard(
+            title: l10n.totalItemsAnalysed,
+            value: stats.totalItems.toString(),
+            subtitle: stats.comparison != '0' ? '${stats.comparison}%' : '',
+            icon: Icons.dataset_rounded,
+            color: colors.success ?? Colors.green,
+            isPositive: !stats.comparison.startsWith('-'),
+          ),
+          StatCard(
+            title: l10n.errorUnknownItems,
+            value: stats.errorItems.toString(),
+            subtitle: l10n.requiresAttention,
+            icon: Icons.error_rounded,
+            color: Theme.of(context).colorScheme.error,
+            isPositive: false,
+          ),
+          _buildShareCard(context, l10n),
+        ],
+      ),
     );
+  }
+
+  Widget _buildShareCard(BuildContext context, AppLocalizations l10n) {
+    final theme = Theme.of(context);
+    return DashboardGlassCard(
+      padding: EdgeInsets.zero,
+      color: theme.colorScheme.primary,
+      opacity: 0.15,
+      borderRadius: 24,
+      child: InkWell(
+        onTap: _handleShare,
+        borderRadius: BorderRadius.circular(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primary.withValues(alpha: 0.2),
+                shape: BoxShape.circle,
+              ),
+              child:
+                  Icon(Icons.share_rounded, color: theme.colorScheme.primary),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              l10n.share,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleShare() async {
+    try {
+      final secureStorage = ref.read(secureStorageProvider);
+      final token = await secureStorage.read('token');
+      if (token == null) return;
+      final url = Uri.parse(
+          '${ApiConstants.baseUrl}${ApiConstants.reportCSVEndpoint}?token=$token');
+      if (!mounted) return;
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      }
+    } catch (_) {}
   }
 
   Widget _buildChartSection(BuildContext context, AppLocalizations l10n) {
@@ -581,94 +654,6 @@ class _DashboardContentState extends ConsumerState<_DashboardContent> {
         const SizedBox(height: 24),
         TopDetectedMaterialsChart(materials: widget.materials),
       ],
-    );
-  }
-}
-
-class StatCard extends StatelessWidget {
-  final String title;
-  final String value;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final bool isPositive;
-
-  const StatCard({
-    super.key,
-    required this.title,
-    required this.value,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    this.isPositive = true,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.extension<CustomColors>()!;
-
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainer,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
-            blurRadius: 15,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(icon, color: color, size: 24),
-          ),
-          const SizedBox(width: 20),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: theme.colorScheme.onSurfaceVariant,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: theme.colorScheme.onSurface,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: isPositive
-                        ? (colors.success ?? Colors.green)
-                        : theme.colorScheme.error,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

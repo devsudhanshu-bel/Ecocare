@@ -1,12 +1,13 @@
 const mongoose = require("mongoose");
+const { getDataConnection } = require("../config/db");
 
 const detectionSchema = mongoose.Schema(
   {
     user: {
       type: mongoose.Schema.Types.ObjectId,
-      required: true,
       ref: "User",
       index: true,
+      // user is optional now since some pi uploads might not be linked to user immediately
     },
     product_type: {
       type: String,
@@ -26,42 +27,31 @@ const detectionSchema = mongoose.Schema(
       default: "",
     },
     metals: {
-      type: [String],
-      default: [],
+      type: Map,
+      of: String,
+      default: {},
     },
     semiconductors: {
-      type: [String],
-      default: [],
+      type: Map,
+      of: String,
+      default: {},
     },
     battery_materials: {
-      type: [String],
-      default: [],
-    },
-    structural_materials: {
-      type: [String],
-      default: [],
+      type: Map,
+      of: String,
+      default: {},
     },
     confidence: {
       type: Number,
       default: 100,
-      min: 0,
-      max: 100,
     },
-    total_weight: {
-      type: Number,
-      default: 0,
-    },
-    yield_data: {
-      metals: { type: Number, default: 0 },
-      semiconductors: { type: Number, default: 0 },
-      battery: { type: Number, default: 0 },
-      structure: { type: Number, default: 0 },
-    },
+    createdAtIST: String,
+    timezone: String,
   },
   {
     timestamps: true,
   },
 );
 
-const Detection = mongoose.model("Detection", detectionSchema);
+const Detection = getDataConnection().model("Detection", detectionSchema);
 module.exports = Detection;

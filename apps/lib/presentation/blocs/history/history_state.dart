@@ -16,25 +16,29 @@ class HistoryLoaded extends HistoryState {
   final List<Product> history;
   final bool hasReachedMax;
   final int totalCount;
+  final List<String> categories;
 
   const HistoryLoaded({
     required this.history,
     this.hasReachedMax = false,
     this.totalCount = 0,
+    this.categories = const [],
   });
 
   @override
-  List<Object> get props => [history, hasReachedMax, totalCount];
+  List<Object> get props => [history, hasReachedMax, totalCount, categories];
 
   HistoryLoaded copyWith({
     List<Product>? history,
     bool? hasReachedMax,
     int? totalCount,
+    List<String>? categories,
   }) {
     return HistoryLoaded(
       history: history ?? this.history,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       totalCount: totalCount ?? this.totalCount,
+      categories: categories ?? this.categories,
     );
   }
 }

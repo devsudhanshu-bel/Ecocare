@@ -1,0 +1,11 @@
+/.pio
+/.pioenvs
+/.venv
+/.vscode
+/.idea
+*.exe
+*.bin
+*.elf
+*.map
+/.DS_Store
+/.pio/build

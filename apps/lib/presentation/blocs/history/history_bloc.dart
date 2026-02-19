@@ -12,6 +12,8 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
   String? _search;
   int? _minConfidence;
 
+  List<String> _categories = [];
+
   HistoryBloc(this._repository) : super(HistoryInitial()) {
     on<HistoryStarted>(_onStarted);
     on<HistoryFilterChanged>(_onFilterChanged);
@@ -24,6 +26,14 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
     _type = event.type;
     _search = event.search;
     _minConfidence = event.minConfidence;
+
+    try {
+      final materials = await _repository.getMaterials(range: 'lifetime');
+      _categories = materials.map((e) => e['label'] as String).toList();
+    } catch (_) {
+      // If fetching categories fails, just proceed with empty list
+    }
+
     await _fetchInitial(emit);
   }
 
@@ -37,6 +47,12 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
 
   Future<void> _onRefreshed(
       HistoryRefreshed event, Emitter<HistoryState> emit) async {
+    // Refresh categories too
+    try {
+      final materials = await _repository.getMaterials(range: 'lifetime');
+      _categories = materials.map((e) => e['label'] as String).toList();
+    } catch (_) {}
+
     await _fetchInitial(emit);
   }
 
@@ -56,6 +72,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         hasReachedMax:
             response.pagination.currentPage >= response.pagination.totalPages,
         totalCount: response.pagination.totalCount,
+        categories: _categories,
       ));
     } catch (e) {
       emit(const HistoryError('Failed to fetch history'));
@@ -84,6 +101,7 @@ class HistoryBloc extends Bloc<HistoryEvent, HistoryState> {
         hasReachedMax:
             response.pagination.currentPage >= response.pagination.totalPages,
         totalCount: response.pagination.totalCount,
+        categories: currentState.categories,
       ));
     } catch (e) {
       // For load more, we might want a different error state or just log it

@@ -133,31 +133,44 @@ class _HistoryContentState extends State<_HistoryContent> {
               ),
               const SizedBox(height: 16),
               // Filter Chips
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    _buildFilterChip(l10n.all, 'All'),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(l10n.smartphone, 'Smartphone'),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(l10n.laptop, 'Laptop'),
-                    const SizedBox(width: 8),
-                    _buildFilterChip(l10n.tablet, 'Tablet'),
-                    const SizedBox(width: 16),
-                    VerticalDivider(
-                        width: 1,
-                        indent: 10,
-                        endIndent: 10,
-                        color: theme.dividerColor),
-                    const SizedBox(width: 16),
-                    _buildConfidenceChip(null, l10n.anyConfidence),
-                    const SizedBox(width: 8),
-                    _buildConfidenceChip(70, '70%+'),
-                    const SizedBox(width: 8),
-                    _buildConfidenceChip(90, '90%+'),
-                  ],
-                ),
+              // Filter Chips
+              BlocBuilder<HistoryBloc, HistoryState>(
+                buildWhen: (previous, current) =>
+                    current is HistoryLoaded &&
+                    (previous is! HistoryLoaded ||
+                        previous.categories != current.categories),
+                builder: (context, state) {
+                  final categories =
+                      state is HistoryLoaded ? state.categories : <String>[];
+
+                  return SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _buildFilterChip(l10n.all, 'All'),
+                        const SizedBox(width: 8),
+                        ...categories.map((category) => Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: _buildFilterChip(category, category),
+                            )),
+                        if (categories.isNotEmpty) ...[
+                          Container(
+                            height: 32,
+                            width: 1,
+                            color: theme.dividerColor,
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        _buildConfidenceChip(null, l10n.anyConfidence),
+                        const SizedBox(width: 8),
+                        _buildConfidenceChip(70, '70%+'),
+                        const SizedBox(width: 8),
+                        _buildConfidenceChip(90, '90%+'),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),

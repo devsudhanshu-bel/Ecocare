@@ -1,4 +1,6 @@
 const Detection = require("../models/Detection");
+const Alert = require("../models/Alert");
+const InImage = require("../models/InImage");
 const { calculateYield } = require("../utils/materialCalculator");
 
 // Helper to get date filter and previous period filter based on range param
@@ -48,10 +50,31 @@ const getDateFilters = (range) => {
 // @desc    Get dashboard stats
 // @route   GET /api/dashboard/stats
 // @access  Private
+// Helper to generate search filter
+const getSearchFilter = (search) => {
+  if (!search) return {};
+  const searchRegex = new RegExp(search, "i");
+  return {
+    $or: [
+      { brand: searchRegex },
+      { model_or_series: searchRegex },
+      { product_type: searchRegex },
+    ],
+  };
+};
+
+// ... existing getDateFilters helper ...
+
+// @desc    Get dashboard stats
+// @route   GET /api/dashboard/stats
+// @access  Private
 const getStats = async (req, res) => {
   try {
     const { current, previous } = getDateFilters(req.query.range);
-    const filter = { user: req.user._id, ...current };
+    const searchFilter = getSearchFilter(req.query.search);
+
+    // Merge filters
+    const filter = { ...current, ...searchFilter };
 
     const calculateStats = async (queryFilter) => {
       const stats = await Detection.aggregate([
@@ -66,10 +89,6 @@ const getStats = async (req, res) => {
             errorItems: {
               $sum: { $cond: [{ $lt: ["$confidence", 50] }, 1, 0] },
             },
-            totalMetals: { $sum: "$yield_data.metals" },
-            totalSemiconductors: { $sum: "$yield_data.semiconductors" },
-            totalBattery: { $sum: "$yield_data.battery" },
-            totalStructure: { $sum: "$yield_data.structure" },
           },
         },
       ]);
@@ -78,10 +97,6 @@ const getStats = async (req, res) => {
           totalItems: 0,
           highConfidence: 0,
           errorItems: 0,
-          totalMetals: 0,
-          totalSemiconductors: 0,
-          totalBattery: 0,
-          totalStructure: 0,
         }
       );
     };
@@ -90,7 +105,8 @@ const getStats = async (req, res) => {
     let comparison = "0";
 
     if (previous) {
-      const prevFilter = { user: req.user._id, ...previous };
+      // For comparison, we usually keep the SAME search filter but change the date
+      const prevFilter = { ...previous, ...searchFilter };
       const prevStats = await calculateStats(prevFilter);
       if (prevStats.totalItems > 0) {
         const diff =
@@ -117,10 +133,10 @@ const getStats = async (req, res) => {
       detectionRate,
       comparison,
       materialYield: {
-        metals: Math.round(currentStats.totalMetals),
-        semiconductors: Math.round(currentStats.totalSemiconductors),
-        battery: Math.round(currentStats.totalBattery),
-        structure: Math.round(currentStats.totalStructure),
+        metals: 0, // Placeholder since yield_data is removed
+        semiconductors: 0,
+        battery: 0,
+        structure: 0,
       },
     });
   } catch (error) {
@@ -133,7 +149,8 @@ const getStats = async (req, res) => {
 // @access  Private
 const getHistory = async (req, res) => {
   try {
-    const filter = { user: req.user._id };
+    const searchFilter = getSearchFilter(req.query.search);
+    const filter = { ...searchFilter };
 
     // Optional type filter
     if (req.query.type && req.query.type !== "All") {
@@ -143,16 +160,6 @@ const getHistory = async (req, res) => {
     // Optional confidence filter
     if (req.query.minConfidence) {
       filter.confidence = { $gte: parseInt(req.query.minConfidence) };
-    }
-
-    // Optional search filter
-    if (req.query.search) {
-      const searchRegex = new RegExp(req.query.search, "i");
-      filter.$or = [
-        { brand: searchRegex },
-        { model_or_series: searchRegex },
-        { product_type: searchRegex },
-      ];
     }
 
     // Pagination
@@ -174,12 +181,13 @@ const getHistory = async (req, res) => {
       category: doc.product_type,
       image: doc.image,
       specs: {},
-      metals: doc.metals,
-      semiconductors: doc.semiconductors,
-      battery: doc.battery_materials,
-      structure: doc.structural_materials,
+      metals: Object.fromEntries(doc.metals),
+      semiconductors: Object.fromEntries(doc.semiconductors),
+      battery: Object.fromEntries(doc.battery_materials),
       confidence: doc.confidence,
       createdAt: doc.createdAt,
+      createdAtIST: doc.createdAtIST,
+      timezone: doc.timezone,
     }));
 
     res.json({
@@ -201,7 +209,8 @@ const getHistory = async (req, res) => {
 const getRecent = async (req, res) => {
   try {
     const { current } = getDateFilters(req.query.range);
-    const filter = { user: req.user._id, ...current };
+    const searchFilter = getSearchFilter(req.query.search);
+    const filter = { ...current, ...searchFilter };
 
     const detections = await Detection.find(filter)
       .sort({ createdAt: -1 })
@@ -226,7 +235,8 @@ const getRecent = async (req, res) => {
 const getMaterials = async (req, res) => {
   try {
     const { current } = getDateFilters(req.query.range);
-    const matchStage = { user: req.user._id, ...current };
+    const searchFilter = getSearchFilter(req.query.search);
+    const matchStage = { ...current, ...searchFilter };
 
     const result = await Detection.aggregate([
       { $match: matchStage },
@@ -251,7 +261,8 @@ const getMaterials = async (req, res) => {
 const getAlerts = async (req, res) => {
   try {
     const { current } = getDateFilters(req.query.range);
-    const filter = { user: req.user._id, ...current };
+    const searchFilter = getSearchFilter(req.query.search);
+    const filter = { ...current, ...searchFilter };
 
     const unknown = await Detection.countDocuments({
       ...filter,
@@ -262,25 +273,17 @@ const getAlerts = async (req, res) => {
       confidence: { $lt: 50 },
     });
 
-    // Repeated scans: detections with same brand+model appearing more than once
-    const repeatedResult = await Detection.aggregate([
-      { $match: filter },
-      {
-        $group: {
-          _id: { brand: "$brand", model: "$model_or_series" },
-          count: { $sum: 1 },
-        },
-      },
-      { $match: { count: { $gt: 1 } } },
-      { $count: "total" },
-    ]);
-    const repeatedScan =
-      repeatedResult.length > 0 ? repeatedResult[0].total : 0;
+    // Fetch alerts from the new Alert model (dataConnection)
+    const alertCount = await Alert.countDocuments(filter);
+    const recentAlerts = await Alert.find(filter)
+      .sort({ timestamp: -1 })
+      .limit(5);
 
     res.json({
       unknown,
       lowConfidence,
-      repeatedScan,
+      repeatedScan: alertCount, // Mapping alertCount to repeatedScan for now to maintain UI compatibility, or we could add a new field
+      recentAlerts: recentAlerts.map((a) => a.message),
     });
   } catch (error) {
     res.status(500).json({ message: "Failed to fetch alerts" });
@@ -292,9 +295,9 @@ const getAlerts = async (req, res) => {
 // @access  Private
 const getAccuracy = async (req, res) => {
   try {
-    const filter = { user: req.user._id };
+    const searchFilter = getSearchFilter(req.query.search);
+    const filter = { ...searchFilter };
 
-    // Get detections grouped by day for the last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     filter.createdAt = { $gte: thirtyDaysAgo };
@@ -334,29 +337,25 @@ const addDetection = async (req, res) => {
     metals,
     semiconductors,
     battery_materials,
-    structural_materials,
     image,
     confidence,
-    weight,
+    createdAtIST,
+    timezone,
   } = req.body;
 
   try {
-    const totalWeight = weight || 200; // Default 200g if not specified
-    const calculatedYield = calculateYield(product_type, totalWeight);
-
     const detection = await Detection.create({
-      user: req.user._id,
+      user: req.user ? req.user._id : null,
       product_type,
       brand,
       model_or_series,
       metals,
       semiconductors,
       battery_materials,
-      structural_materials,
       image,
       confidence,
-      total_weight: totalWeight,
-      yield_data: calculatedYield,
+      createdAtIST,
+      timezone,
     });
 
     if (detection) {

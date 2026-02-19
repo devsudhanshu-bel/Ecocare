@@ -5,10 +5,10 @@ class Product {
   final String deviceCategory;
   final String image;
   final Map<String, String> visibleSpecs;
-  final List<String> metals;
-  final List<String> semiconductors;
-  final List<String> batteryMaterials;
-  final List<String> structuralMaterials;
+  final Map<String, String> metals;
+  final Map<String, String> semiconductors;
+  final Map<String, String> batteryMaterials;
+  final Map<String, String> structuralMaterials;
   final double confidence;
 
   Product({
@@ -28,17 +28,27 @@ class Product {
   factory Product.fromJson(Map<String, dynamic> json) {
     // Backend sends confidence as 0-100, normalize to 0.0-1.0 for UI
     final rawConfidence = (json['confidence'] ?? 0).toDouble();
+
+    // Helper to safely extract Map
+    Map<String, String> safeMap(dynamic val) {
+      if (val is Map) {
+        return Map<String, String>.from(val);
+      }
+      return {};
+    }
+
     return Product(
       id: json['id'] is int ? json['id'] : (json['_id']?.hashCode ?? 0),
       brand: json['brand'] ?? 'Unknown',
       modelOrSeries: json['model'] ?? json['model_or_series'] ?? 'Unknown',
       deviceCategory: json['category'] ?? json['product_type'] ?? 'Unknown',
       image: json['image'] ?? '',
-      visibleSpecs: Map<String, String>.from(json['specs'] ?? {}),
-      metals: List<String>.from(json['metals'] ?? []),
-      semiconductors: List<String>.from(json['semiconductors'] ?? []),
-      batteryMaterials: List<String>.from(json['battery'] ?? json['battery_materials'] ?? []),
-      structuralMaterials: List<String>.from(json['structure'] ?? json['structural_materials'] ?? []),
+      visibleSpecs: safeMap(json['specs']),
+      metals: safeMap(json['metals']),
+      semiconductors: safeMap(json['semiconductors']),
+      batteryMaterials: safeMap(json['battery'] ?? json['battery_materials']),
+      structuralMaterials:
+          safeMap(json['structure'] ?? json['structural_materials']),
       confidence: rawConfidence > 1 ? rawConfidence / 100.0 : rawConfidence,
     );
   }
