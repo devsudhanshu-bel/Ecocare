@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class ApiConstants {
   // Use --dart-define=BACKEND_IP=192.168.1.x to override
   static const String _envIp = String.fromEnvironment('BACKEND_IP');
@@ -17,11 +15,8 @@ class ApiConstants {
       return _envIp.startsWith('http') ? _envIp : 'http://$_envIp:5000';
     }
 
-    // Default emulator/simulator hosts
-    if (kIsWeb) return 'http://localhost:5000';
-    // Platform.isAndroid logic is handled dynamically in main.dart via DeviceInfoPlugin
-    // This avoids forcing 10.0.2.2 on physical devices
-    return 'http://localhost:5000';
+    // Default to hosted backend
+    return 'https://eco-care-kappa.vercel.app';
   }
 
   static String get baseUrl => '$host/api';

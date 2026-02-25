@@ -7,12 +7,16 @@ class HistoryCard extends StatelessWidget {
   const HistoryCard({super.key, required this.product});
 
   @override
+  @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
     return Card(
       elevation: 1,
-      color: Colors.white,
+      color: theme.cardTheme.color ?? theme.colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: theme.dividerColor.withOpacity(0.1)),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -30,9 +34,14 @@ class HistoryCard extends StatelessWidget {
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           height: 130,
-                          color: Colors.grey[200],
-                          child:
-                              const Icon(Icons.image_not_supported, size: 40),
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.surfaceContainerHighest
+                                .withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.image_not_supported,
+                              size: 40,
+                              color: theme.colorScheme.onSurfaceVariant),
                         );
                       },
                       loadingBuilder: (context, child, loadingProgress) {
@@ -52,9 +61,13 @@ class HistoryCard extends StatelessWidget {
                     )
                   : Container(
                       height: 130,
-                      color: Colors.grey[200],
-                      child: const Icon(Icons.devices,
-                          size: 40, color: Colors.grey),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surfaceContainerHighest
+                            .withOpacity(0.3),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(Icons.devices,
+                          size: 40, color: theme.colorScheme.onSurfaceVariant),
                     ),
             ),
 
@@ -63,8 +76,7 @@ class HistoryCard extends StatelessWidget {
             // TITLE
             Text(
               '${product.brand} ${product.modelOrSeries}',
-              style: const TextStyle(
-                fontSize: 15,
+              style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -73,20 +85,18 @@ class HistoryCard extends StatelessWidget {
 
             Text(
               product.deviceCategory,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
 
             const SizedBox(height: 12),
 
             // SPECIFICATIONS
-            const Text(
+            Text(
               'Specifications',
-              style: TextStyle(
+              style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
               ),
             ),
 
@@ -97,7 +107,7 @@ class HistoryCard extends StatelessWidget {
               runSpacing: 6,
               children: product.visibleSpecs.entries
                   .map(
-                    (e) => _chip('${e.key}: ${e.value}'),
+                    (e) => _chip(context, '${e.key}: ${e.value}'),
                   )
                   .toList(),
             ),
@@ -106,27 +116,27 @@ class HistoryCard extends StatelessWidget {
 
             // MINERALS DETECTED (MAIN HEADING)
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Minerals Detected',
-              style: TextStyle(
+              style: theme.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.w600,
-                fontSize: 13,
               ),
             ),
 
             const SizedBox(height: 6),
 
-            _section('Metals', product.metals),
-            _section('Semiconductors', product.semiconductors),
-            _section('Battery Materials', product.batteryMaterials),
-            _section('Structural Materials', product.structuralMaterials),
+            _section(context, 'Metals', product.metals),
+            _section(context, 'Semiconductors', product.semiconductors),
+            _section(context, 'Battery Materials', product.batteryMaterials),
+            _section(
+                context, 'Structural Materials', product.structuralMaterials),
 
             const SizedBox(height: 12),
 
             // CONFIDENCE
-            const Text(
+            Text(
               'Confidence',
-              style: TextStyle(fontSize: 12),
+              style: theme.textTheme.bodySmall,
             ),
 
             const SizedBox(height: 6),
@@ -137,14 +147,19 @@ class HistoryCard extends StatelessWidget {
                   child: LinearProgressIndicator(
                     value: product.confidence,
                     minHeight: 4,
-                    backgroundColor: Colors.grey.shade300,
-                    color: Colors.green,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest
+                        .withOpacity(0.5),
+                    color: _getConfidenceColor(product.confidence),
+                    borderRadius: BorderRadius.circular(2),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '${(product.confidence * 100).toInt()}%',
-                  style: const TextStyle(fontSize: 12),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: _getConfidenceColor(product.confidence),
+                  ),
                 ),
               ],
             ),
@@ -154,9 +169,17 @@ class HistoryCard extends StatelessWidget {
     );
   }
 
+  Color _getConfidenceColor(double confidence) {
+    if (confidence >= 0.9) return Colors.green;
+    if (confidence >= 0.7) return Colors.orange;
+    return Colors.red;
+  }
+
   // SECTION BUILDER
-  Widget _section(String title, Map<String, String> items) {
+  Widget _section(
+      BuildContext context, String title, Map<String, String> items) {
     if (items.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
 
     return Padding(
       padding: const EdgeInsets.only(top: 10),
@@ -165,9 +188,9 @@ class HistoryCard extends StatelessWidget {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: theme.textTheme.labelMedium?.copyWith(
               fontWeight: FontWeight.w600,
-              fontSize: 13,
+              color: theme.colorScheme.primary,
             ),
           ),
           const SizedBox(height: 6),
@@ -175,7 +198,7 @@ class HistoryCard extends StatelessWidget {
             spacing: 6,
             runSpacing: 6,
             children: items.entries
-                .map((e) => _chip('${e.key}: ${e.value}'))
+                .map((e) => _chip(context, '${e.key}: ${e.value}'))
                 .toList(),
           ),
         ],
@@ -183,16 +206,23 @@ class HistoryCard extends StatelessWidget {
     );
   }
 
-  Widget _chip(String label) {
+  Widget _chip(BuildContext context, String label) {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2F2F2),
+        color: theme.colorScheme.surfaceContainerHighest.withOpacity(0.5),
         borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: theme.dividerColor.withOpacity(0.1),
+        ),
       ),
       child: Text(
         label,
-        style: const TextStyle(fontSize: 11),
+        style: theme.textTheme.bodySmall?.copyWith(
+          fontSize: 11,
+          color: theme.colorScheme.onSurfaceVariant,
+        ),
       ),
     );
   }

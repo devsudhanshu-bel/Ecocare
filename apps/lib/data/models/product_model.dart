@@ -1,3 +1,5 @@
+import '../../core/constants/api_constants.dart';
+
 class Product {
   final int id;
   final String brand;
@@ -37,12 +39,22 @@ class Product {
       return {};
     }
 
+    String imagePath = json['image'] ?? '';
+    if (imagePath.isNotEmpty && !imagePath.startsWith('http')) {
+      // Ensure we don't have double slashes if backend sends /uploads/...
+      if (imagePath.startsWith('/')) {
+        imagePath = '${ApiConstants.host}$imagePath';
+      } else {
+        imagePath = '${ApiConstants.host}/$imagePath';
+      }
+    }
+
     return Product(
       id: json['id'] is int ? json['id'] : (json['_id']?.hashCode ?? 0),
       brand: json['brand'] ?? 'Unknown',
       modelOrSeries: json['model'] ?? json['model_or_series'] ?? 'Unknown',
       deviceCategory: json['category'] ?? json['product_type'] ?? 'Unknown',
-      image: json['image'] ?? '',
+      image: imagePath,
       visibleSpecs: safeMap(json['specs']),
       metals: safeMap(json['metals']),
       semiconductors: safeMap(json['semiconductors']),
