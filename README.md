@@ -1,114 +1,130 @@
-# EcoCare
-
-[![License](https://img.shields.io/badge/license-Proprietary-red.svg)](docs/LICENSE)
-
-EcoCare is a professional-grade full-stack solution for **e-waste management and recyclability analysis**. It provides a comprehensive ecosystem to track, analyze, and visualize electronic device detections in real-time, helping facilities gain visibility into their throughput and material yield.
-
-## 🚀 Key Features
-
-- **Real-Time Dashboard**: Instant updates on detection statistics using WebSockets (Socket.IO).
-- **Material Analysis**: Deep insights into material composition, including metals, semiconductors, and battery components.
-- **Automated Ingestion**: Streamlined data ingestion pipeline for logging new device detections.
-- **Cross-Platform Support**: Responsive web dashboard and a mobile application companion.
-- **Historical Tracking**: Searchable and filterable history of all past detections.
-
-## 🛠 Tech Stack
-
-### Backend (Dedicated)
-
-- **Runtime**: [Node.js](https://nodejs.org/)
-- **Framework**: [Express.js](https://expressjs.com/)
-- **Database**: [MongoDB](https://www.mongodb.com/) (via Mongoose)
-- **Real-Time**: [Socket.IO](https://socket.io/)
-- **Storage**: [Cloudinary](https://cloudinary.com/) for image hosting
-
-### Web Dashboard
-
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Animations**: [Framer Motion](https://www.framer.com/motion/)
-
-### Mobile App
-
-- **Framework**: [Flutter](https://flutter.dev/)
-
-### Hardware & AI (Edge)
-
-- **Edge Computer**: [Raspberry Pi](https://www.raspberrypi.com/) (Object Detection)
-- **Hardware Controller**: [ESP32](https://www.espressif.com/en/products/socs/esp32) / Arduino
-- **AI Models**: TensorFlow Lite / ONNX (Optimized for Edge)
-
-## 📂 Project Structure
-
-```bash
-EcoCare/
-├── apps/               # Client applications
-│   ├── web/            # Next.js 15 Web Dashboard
-│   └── mobile/         # Flutter mobile application
-├── backend/            # Dedicated Express.js API server
-│   ├── controllers/    # Business logic
-│   ├── models/         # Database schemas
-│   └── routes/         # API endpoints
-├── ai/                 # Edge AI Detection Engine (Raspberry Pi)
-│   ├── models/         # Pre-trained detection models
-│   └── src/            # Inference and processing scripts
-├── firmware/           # Hardware Controller Code (ESP32/Arduino)
-│   └── esp32/          # Firmware for sensor integration
-├── infra/              # Docker and orchestration (docker-compose.yml)
-├── docs/               # Project documentation and licenses
-└── public/             # Shared brand assets (logos, tokens)
-```
-
-## ⚙️ Development Setup
-
-### Prerequisites
-
-- Node.js (v18+)
-- MongoDB instance
-- Cloudinary Account
-- Flutter SDK (for mobile development)
-
-### Environment Configuration
-
-Create a `.env` file in the `backend` directory with the following variables:
-
-```env
-MONGO_URI=your_mongodb_connection_string
-PORT=5000
-JWT_SECRET=your_jwt_secret
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-
-### Installation
-
-1. **Clone the repository**:
-
-   ```bash
-   git clone <repository-url>
-   cd EcoCare
-   ```
-
-2. **Setup Backend**:
-
-   ```bash
-   cd backend
-   npm install
-   npm run dev
-   ```
-
-3. **Setup Mobile App**:
-   ```bash
-   cd apps/mobile
-   flutter pub get
-   flutter run
-   ```
-
-## 📄 License
-
-This project is proprietary and confidential. Activity and use are strictly limited to the **EcoCare Team**. See the [LICENSE](docs/LICENSE) file for more details.
+# EcoCare – Smart E-Waste Intelligence System  
+Comprehensive Product and Technical Documentation
 
 ---
 
-© 2026 EcoCare Team. All rights reserved.
+## Overview
+
+EcoCare is an intelligent automation system designed to transform how electronic waste is inspected, analyzed, and documented. It brings together artificial intelligence, embedded systems, and full-stack software engineering to address one of the most pressing global challenges: the growing volume and complexity of electronic waste. The system is built to support recycling facilities by introducing structured intelligence into the earliest stage of waste processing — the point where discarded electronic devices first enter the workflow.
+
+Traditional recycling practices often rely heavily on manual inspection. Workers examine devices visually, estimate their category, and make decisions based on experience. While this may work at small scales, it becomes increasingly unreliable and inefficient as the volume and diversity of electronic waste grows. Human fatigue, inconsistency, and limited documentation all contribute to classification errors and inefficient material recovery. EcoCare addresses these issues by introducing a structured, AI-driven process that standardizes inspection, enhances accuracy, and creates a digital audit trail for every processed device.
+
+The platform functions as a modular, distributed system composed of hardware modules, AI-based analysis engines, cloud databases, and user interfaces. Each component performs a clearly defined role, yet they operate together as a unified ecosystem. This architecture allows the system to be scalable, flexible, and adaptable to real-world recycling environments.
+
+---
+
+## Motivation and Background
+
+The rapid pace of technological development has led to shorter device lifespans and increased disposal of electronics. As new devices enter the market at a faster rate, older models become obsolete more quickly. This trend has resulted in a continuous increase in electronic waste. Unlike general waste, e-waste contains a complex mix of valuable materials and hazardous components. Valuable metals such as copper, gold, and aluminum coexist with hazardous substances found in batteries and electronic components.
+
+Recycling facilities face multiple challenges when dealing with e-waste. Devices arrive in various conditions — damaged, incomplete, or heavily worn — making identification difficult. Manual inspection can be inconsistent, and without digital records, tracking what enters and leaves the recycling pipeline becomes difficult. This lack of structured data limits the ability to measure efficiency, improve processes, and recover maximum value from discarded devices.
+
+EcoCare was created to bridge this gap by introducing an intelligent system capable of analyzing devices, extracting useful information, and producing structured outputs. Instead of relying solely on human judgment, the system combines image-based intelligence, natural language reasoning, and structured data storage to create a repeatable and scalable workflow.
+
+---
+
+## System Architecture
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=python,nodejs,mongodb,nextjs,flutter" />
+</p>
+
+EcoCare is designed as a modular system consisting of several interconnected components. Each component performs a specific role while maintaining independence, allowing the system to scale and evolve over time. The architecture follows a distributed design pattern, ensuring that individual modules can operate, update, and scale without disrupting the overall system.
+
+---
+
+### ⬤ Input Module
+
+<p align="left">
+  <img src="https://img.shields.io/badge/Input-Capture%20System-blue?style=for-the-badge" />
+</p>
+
+The input module captures images of electronic devices in a controlled environment. A consistent image capture process is critical because the accuracy of downstream AI analysis depends heavily on the quality of the visual input. The captured image is converted into a publicly accessible URL and uploaded to the central database. This ensures that the AI engine can access the image reliably without direct file transfers between modules.
+
+This design allows the input stage to operate independently from the processing engine. Whether images are captured using an embedded camera, mobile device, or external system, the standardization into a URL format ensures uniformity across the pipeline.
+
+---
+
+### ⬤ Cloud Database Layer
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=mongodb" />
+</p>
+
+The system uses a cloud database to coordinate data flow between modules. MongoDB is used as the primary storage solution due to its flexible document-based structure. Unlike relational databases that require rigid schemas, MongoDB allows dynamic and nested data structures, which aligns well with the JSON-based outputs generated by the AI engine.
+
+The database is organized into multiple collections, including images, detections, and alerts. Each new image inserted into the database triggers the AI processing engine automatically through MongoDB change streams. This event-driven approach eliminates the need for continuous polling and enables near real-time processing. It also improves system efficiency by ensuring that computational resources are used only when new data is available.
+
+---
+
+### ⬤ AI Processing Engine
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=python" />
+</p>
+
+The AI processing engine forms the core intelligence of the EcoCare system. It continuously monitors the database for new image entries. When a new image is detected, the engine retrieves the image reference and begins a multi-stage analysis process.
+
+The first stage involves invoking an external visual intelligence service. Using the SERP API configured for Google Lens, the system retrieves visually similar products and related textual descriptions. This provides contextual information beyond what the raw image contains.
+
+The next stage aggregates the textual signals and feeds them into a two-pass large language model (LLM) pipeline. The first pass compresses noisy input into a concise summary, while the second pass extracts structured information such as product type, brand, and model. This two-stage approach improves accuracy and reduces the likelihood of hallucinations or inconsistent outputs.
+
+---
+
+### ⬤ Material Estimation Engine
+
+<p align="left">
+  <img src="https://img.shields.io/badge/AI-Material%20Engine-green?style=for-the-badge" />
+</p>
+
+Once the product has been identified, the system estimates its material composition. Instead of relying on fixed values, the engine uses a hybrid approach combining predefined mappings with contextual evidence from external sources. Materials are categorized into metals, semiconductors, and battery-related components.
+
+The goal is not to calculate exact material quantities but to provide realistic approximations that support recycling decisions. These estimates help recycling facilities understand what valuable materials may be recovered from a device before physical dismantling occurs.
+
+---
+
+### ⬤ Application Interface
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=nextjs,flutter" />
+</p>
+
+The results generated by the AI engine are stored in the database and made accessible through web and mobile applications. Users can view product identification details, material breakdowns, and historical records. The interface provides transparency and supports data-driven decision-making, enabling users to monitor system activity in real time and interact with processed data efficiently.
+
+---
+
+## Hardware Integration
+
+EcoCare incorporates hardware components to automate the physical handling of devices. The system includes a controlled inspection chamber equipped with a camera, sensors, and controlled lighting. Devices are transported into the inspection area using a conveyor system driven by stepper motors and controlled by a microcontroller.
+
+A Raspberry Pi serves as the local processing unit, running the AI pipeline and coordinating communication between hardware and software components. The use of embedded systems allows the platform to operate in real-world environments where cloud-only solutions would be insufficient.
+
+---
+
+## Software and Technology Stack
+
+<p align="left">
+  <img src="https://skillicons.dev/icons?i=nodejs,express,mongodb,python,nextjs,tailwind,flutter" />
+</p>
+
+The backend infrastructure is built using <b>Node.js</b> and <b>Express.js</b>, providing RESTful APIs and enabling real-time communication through <b>Socket.IO</b>. These technologies form the core server-side architecture, handling request routing, data processing, and live system updates efficiently. <b>MongoDB</b> is used as the primary database, offering a flexible document-based storage model that supports structured outputs, system logs, and scalable data management.
+
+The AI pipeline is implemented in <b>Python</b>, leveraging its extensive ecosystem for HTTP communication, natural language processing, and structured data handling. The system integrates a local large language model runtime to perform intelligent reasoning, ensuring low latency, improved privacy, and independence from external AI services.
+
+The web dashboard is developed using <b>Next.js</b> and styled with <b>Tailwind CSS</b>, enabling modern, responsive, and high-performance user interfaces. The mobile application is built using <b>Flutter</b>, ensuring seamless cross-platform compatibility and a consistent user experience across devices.
+
+---
+
+## Challenges and Future Work
+
+During development, several challenges were encountered. These included occasional hallucinations in AI outputs, communication latency between hardware components, mechanical constraints in the conveyor system, and power management issues. Addressing these challenges required iterative refinement of both software and hardware components.
+
+Future improvements include upgrading the AI processing hardware, refining model accuracy through fine-tuning, enhancing communication protocols between embedded devices, and improving mechanical robustness for industrial deployment.
+
+---
+
+## Conclusion
+
+EcoCare represents a step forward in modernizing electronic waste management. By combining AI, embedded systems, and structured software architecture, the system introduces a scalable and intelligent approach to e-waste processing. It not only improves efficiency and accuracy but also lays the foundation for data-driven recycling ecosystems.
+
+The project demonstrates how modern technologies can be applied to real-world environmental challenges, bridging the gap between traditional recycling practices and intelligent automation.
